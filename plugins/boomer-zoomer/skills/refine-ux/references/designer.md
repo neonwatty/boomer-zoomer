@@ -34,7 +34,7 @@ Use this order for the coordinator’s handoff and the designer’s choice of hy
 
 1. Critical failure, lost capability, false completion or unintended consequence.
 2. Failed goal or failed recovery.
-3. Incorrect prediction or consequential uncertainty.
+3. Incorrect prediction or consequential uncertainty based on information visible at the decision.
 4. Observed detour or repeated work.
 5. Other friction supported by a rubric observation.
 6. Visual craftsmanship and fluidity.

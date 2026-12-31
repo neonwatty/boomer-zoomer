@@ -10,6 +10,12 @@ The coordinator builds this after blind judging. Keep the viewer, rationale and 
 - For each playable revision annotate differences against 0 **and its actual parent**. Verify each annotation against that exact pair. Keep each explanation short. Order notes from top to bottom in the new design. Give one observable before, after and why. Add a material tradeoff. For a new or removed element, outline the prior alternative or use only the side that exists. Omit speculative benefits. Use an empty array for confirmed unchanged screens. Missing evidence and no change are different.
 - Compare opens on 0 versus the selected design, or the last available alternative if 0 prevailed. The slider beneath the captures changes the revision. Screen selection stays fixed. Link pins to comments stacked vertically in the right margin. Preserve that margin on small displays by switching Before / After. Include the actual scored pair, Core UX, Visual design & fluidity, unaided completion, blind choice and decision. Keep final validation separate. Make unresolved risks visible in the warning.
 
+## Choose key changes
+
+After judging, set `key_changes` to one to three distinct screen IDs, in reading order. Lead with the most consequential observed change. Include an unresolved issue or material tradeoff before minor polish. Use the opening pair’s matched captures and pinned notes. Leave all remaining screens in `screens`. **All screens** restores the complete list. If every screen is featured, there is no extra switch. Historical records without `key_changes` keep the full list.
+
+When withholding a recommendation, include the strongest visible issue in `key_changes` and set `blocker` to its ID. The warning’s **View issue** button returns directly to that screen on the opening pair. Explain what happened in the final reason or warning. A shared, unchanged issue can have an explicit empty annotation array. If the reason cannot be shown in matched captures, omit `blocker` and cite the evidence in the report. Never invent a visual difference. Omit the shortlist if there is no supported comparison.
+
 ## Display fields in run.json
 
 Extend the [private decision record](run-record.md). Paths are relative to its directory. Put only display-safe text in these fields. The builder does not expose the reviewer ledger, but stills, clips, text and embedded mockups may contain sensitive data. Keep outputs private.
@@ -17,7 +23,7 @@ Extend the [private decision record](run-record.md). Paths are relative to its d
 ```json
 {
   "title": "Workshop holds", "selected": 1,
-  "screens": [{"id": "hold", "title": "Hold places"}],
+  "screens": [{"id": "hold", "title": "Hold places"}], "key_changes": ["hold"],
   "versions": [
     {"id": 0, "parent": null, "status": "original", "summary": "Quantity instructions",
      "views": {"hold": {"image": "before.png", "alt": "Two places held"}}},
@@ -52,4 +58,4 @@ python3 scripts/build-review.py /path/to/run.json /path/to/inline.html --fragmen
 
 Use `--live` only for trusted offline simulations. Omit it for captures alone. The second build emits an inline fragment. Use the host's visualization capability where available, follow its output rules, choose wide mode and test in its sandbox. Prefer an inline comparison plus a full local Explore link when nested frames or payload size are constrained. For a historical viewer without a full record, skip decision validation and label limitations. Never treat a successful build as proof of an evaluation.
 
-Check both endpoints and keyboard navigation. Pick a secondary screen, scrub through a rejected branch, compare its successor with its true parent, toggle annotations and select a note and a pin. Verify the right margin, clip replay where applicable, small-screen switch, stationary slider and scores. In Explore, exercise a safe action, switch versions and return. Check both state isolation and persistence. Report broken evidence or unsupported controls. Supply the local viewer, individual playable links and attempt summary even when inline rendering fails.
+Check the initial shortlist and the warning link where present. Switch to All screens, select a less prominent screen and verify it stays selected across slider stops. Check both endpoints and keyboard navigation. Pick a secondary screen, scrub through a rejected branch, compare its successor with its true parent, toggle annotations and select a note and a pin. Verify the right margin, clip replay where applicable, small-screen switch, stationary slider and scores. In Explore, exercise a safe action, switch versions and return. Check both state isolation and persistence. Report broken evidence or unsupported controls. Supply the local viewer, individual playable links and attempt summary even when inline rendering fails.

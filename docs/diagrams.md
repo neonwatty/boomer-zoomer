@@ -95,7 +95,7 @@ flowchart TD
     N --> V{Critical task failures resolved?}
     V -->|No| W[Withhold recommendation]
     V -->|Yes| X[Report supported results]
-    W --> Y[Annotated comparison and playable links]
+    W --> Y[Key changes, unresolved issues and all screens]
     X --> Y
 ```
 
@@ -117,7 +117,9 @@ flowchart TD
     B1 --> J
     B2 --> J
     C --> J
-    J --> K[Retain best version]
+    J -->|Exact core tie and reported fix| T[Fresh verifier replays defect and deliberate action]
+    T --> K[Apply promotion rules and retain best version]
+    J -->|Otherwise| K
     K --> D
 ```
 

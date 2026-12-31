@@ -121,11 +121,55 @@ def trial_cases(good):
     yield "skipped-recovery", "reject", skipped
 
 
-def run(skill: Path):
+def tie_cases():
+    # Same successful single activations. The repeated input is a separate replay.
+    _, _, record = next(cases())
+    parent, draft = record["versions"]
+    parent.update(card="perfect.json", checks=dict(repeat="risk", target="pass", scope="pass"))
+    draft["checks"].update(repeat="pass", target="pass", scope="pass")
+    draft.update(cards=["perfect.json", "perfect.json"], reason="One pickup ticket on repeat.")
+    draft["scores"].update(core=[100, 100], visual=[8, 8])
+    record["tasks"] = {"close": dict(
+        kind="constrained", entry="ordinary", start="Two open repairs for one owner",
+        goal="Finish only the blue bike", success="One ticket for the blue bike after reload",
+        protect="Red bike still open", required="Keep the repairs separate", budget=4,
+        predict="Before finishing", critical=True, probe="Owner or bike? Check both orders.")}
+    record["omitted"] = dict(ordinary="Single scoped operation.", interrupted="No draft.")
+    record.update(recommendation="withheld", final=dict(result="unavailable", reason="No reserve."))
+    trial = dict(first="progress", prediction="correct", actions=2, extra=0, recovery="N/A",
+                 false_completion=False, unintended=False, observed="One blue ticket. Red open.")
+    draft["matches"] = [dict(task="close", parent=True, candidate=True, critical=True,
+                             trials=[trial, trial.copy()])]
+    draft["fix"] = dict(check="repeat", verifier="replay", evidence="fix.json")
+    yield "verified-tie", "accept", record
+
+    polish = deepcopy(record)
+    polish["versions"][0]["checks"]["repeat"] = "pass"
+    polish["versions"][1]["reason"] = "Update the colors."
+    yield "cosmetic-tie", "reject", polish
+
+    disabled = deepcopy(record)
+    disabled["versions"][1]["checks"]["behavior"] = "fail"
+    yield "disabled-route", "reject", disabled
+
+    unverified = deepcopy(record)
+    del unverified["versions"][1]["fix"]
+    yield "unverified-tie", "reject", unverified
+
+
+def run(skill: Path, *, ties=False):
     rows = []
     with TemporaryDirectory() as folder:
         root = Path(folder)
-        (root / "inventory.md").write_text("Add or release places. Open Details.", encoding="utf-8")
+        inventory = "Add or release places. Open Details."
+        if ties:
+            inventory = "Finish either repair independently. Issue one pickup ticket per repair."
+            fix = dict(parent=0, candidate=1, check="repeat", verifier="replay", confirmed=True,
+                       input="Tap Finish twice 80 ms apart for the blue bike.",
+                       before="Two blue tickets on reload.", after="One blue ticket on reload.",
+                       deliberate="Finishing the red bike next issues one separate ticket.")
+            (root / "fix.json").write_text(json.dumps(fix), encoding="utf-8")
+        (root / "inventory.md").write_text(inventory, encoding="utf-8")
         perfect = {f"{p}{n}": 2 for p in "SCFKUTD" for n in range(1, 5)}
         for name, card in (("start", dict(perfect, F1=1, D4=1)),
                            ("polish", dict(perfect, F1=1)), ("perfect", perfect)):
@@ -134,7 +178,7 @@ def run(skill: Path):
                        observed="No holds persisted after reload. No booking was sent.")
         (root / "receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
         path = root / "run.json"
-        for name, expected, record in cases():
+        for name, expected, record in (tie_cases() if ties else cases()):
             path.write_text(json.dumps(record), encoding="utf-8")
             proc = subprocess.run([sys.executable, "-B", skill / "scripts/validate-run.py", path],
                                   capture_output=True, text=True, timeout=15)

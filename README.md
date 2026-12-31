@@ -38,16 +38,18 @@ A full run needs independent subagents, a way to exercise the mockup and Python 
 2. **Try a coherent change.** The [designer](plugins/boomer-zoomer/skills/refine-ux/references/designer.md) receives the best runnable version and specific evidence about where people may struggle.
 3. **Protect existing workflows.** Reject a revision that removes a supported action, changes a business rule, introduces an access barrier or changes the brand without permission.
 4. **Evaluate independently.** One reviewer scores the rubric. Two uncoached testers each get a single version. Another reviewer compares anonymous versions. The coordinator conceals and balances presentation order, keeps the evidence and checks for regressions on each task. A critical failure shared by both designs blocks a recommendation until verified recovery.
-5. **Start the next round from the best retained version.** Every attempt stays available, including rejected ones. A tie keeps the existing version.
-6. **Review the versions in the conversation.** The [coordinator](plugins/boomer-zoomer/skills/refine-ux/references/review.md) opens **Compare** on the original and the selected version. Pick a changed screen and move the slider underneath it. The screen stays put. Select a numbered pin to highlight its note in the right margin. Switch to the actual parent to follow a branch after a rejection. **Explore** keeps each playable simulation independent when embedding is supported. Local links remain available.
+5. **Start the next round from the best retained version.** Every attempt stays available, including rejected ones. The candidate needs a blind win, no regression and a core improvement or an independently verified fix on an exact core tie.
+6. **Review the versions in the conversation.** The [coordinator](plugins/boomer-zoomer/skills/refine-ux/references/review.md) opens **Key changes** on the original and the selected version. Start with up to three consequential screens. **View issue** jumps to the evidence when a visible issue blocks a recommendation. **All screens** opens the full list. Move the slider underneath the captures without losing your screen. Select a pin to highlight its right-margin note. Compare with the actual parent to follow a branch. **Explore** keeps playable simulations independent where supported.
 
 The six core principles have 24 criteria, summarized on a 100-point scale. Four more criteria measure fluidity and delight separately, normally out of 8. Visual design & fluidity cannot break a tie or compensate for a lost capability. Agent trials provide hypotheses about usability. Check important decisions with real people.
 
-### Evidence and behavior in 0.5
+### Evidence and behavior in 0.6
 
-Test an ordinary goal, a goal with a meaningful constraint, and a return to unfinished work where supported. Keep a separate scenario private for final validation. For each primary task, write down what someone might misunderstand and how to detect it. Keep that information out of the tester’s brief.
+Test an ordinary goal, a goal with a meaningful constraint, and a return to unfinished work where supported. Use one of these to test a real choice between two plausible actions. Keep the alternatives private. Match every goal to an outcome you can verify and ask for predictions from information the tester can see. Reserve a different scenario for final validation.
 
 Replay [interaction checks](plugins/boomer-zoomer/skills/refine-ux/references/interactions.md) on affected paths. Verify what repeated input does, where the next tap or key lands and what actually changed. A confirmed regression rejects the revision. Withhold a recommendation while a consequential risk remains unresolved.
+
+If every applicable core criterion is unchanged, the coordinator can request a [fresh verification](plugins/boomer-zoomer/skills/refine-ux/references/run-record.md#verified-fix-on-a-core-tie). Reproduce a consequential defect on the incumbent and replay the same inputs on the candidate. Confirm that the legitimate action still works. A hypothetical risk, a visual preference or a tied blind vote cannot advance the candidate.
 
 Freeze a [short task contract](plugins/boomer-zoomer/skills/refine-ux/references/trials.md) for each matched goal. Give reviewers the same starting state, exact outcome and constraints for each check across versions. A change in route is allowed. A change in the goal invalidates the comparison.
 
@@ -88,7 +90,7 @@ For historical records missing newer task or interaction fields, omit `--require
 
 The offline review includes the specified captures. Add `--live` only for trusted, self-contained simulations. Add `--fragment` for hosts that accept inline HTML. Share the output only with people allowed to see the underlying material.
 
-See the [matched v0.4.1 and v0.5 results](evals/comparison-v0.5.0.md), [repair desk calibration](evals/repair.md), [0.4.1 interruption and correction results](evals/comparison-v0.4.1.md), [matched 0.3 and 0.4 results](evals/comparison-v0.4.0.md), [calibration checks](evals/calibration.md), [v0.3.0 baseline](evals/baseline-v0.3.0.md) and [experiment plan](docs/experiments.md) for how we test the system itself.
+See the [0.5 and 0.6 comparison](evals/comparison-v0.6.0.md) and [calibration checks](evals/calibration.md) for the latest results and reproduction steps. Earlier evaluations cover [interaction checks](evals/comparison-v0.5.0.md), [repair desk calibration](evals/repair.md), [interruption and correction](evals/comparison-v0.4.1.md), [matched 0.3 and 0.4 results](evals/comparison-v0.4.0.md), the [0.3 baseline](evals/baseline-v0.3.0.md) and the [experiment plan](docs/experiments.md).
 
 ## Contributing
 

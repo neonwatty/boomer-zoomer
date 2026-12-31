@@ -10,6 +10,9 @@ from score import compare, read_card, summarize
 from trial_checks import INTERRUPTIONS, check_contracts, check_trials, require, text
 
 
+INTERACTIONS = ("repeat", "target", "scope")
+
+
 def unique(pairs):
     record = {}
     for key, value in pairs:
@@ -102,8 +105,11 @@ def check_scores(v, root, pairs, baseline):
     elif None in core or outcome == "incomplete":
         require(status == "held", "incomplete core or behavioral evidence requires a hold")
     elif status == "accepted":
-        require(changes["gains"] and not changes["declines"],
-                "acceptance requires a core gain and no core declines")
+        require(not changes["declines"], "acceptance requires no core declines")
+        if "fix" in v:
+            require(not changes["gains"] and outcome == "clear", "fix requires an exact core tie and clear outcome")
+        else:
+            require(changes["gains"], "acceptance requires a core gain or verified fix")
         require(choice == "candidate", "acceptance requires a blind vote for the candidate")
     elif status == "variant":
         require(not changes["gains"] and not changes["declines"] and
@@ -115,7 +121,7 @@ def interactions(v, strict):
     checks = v.get("checks", {})
     require(isinstance(checks, dict), "invalid checks")
     values = []
-    for key in ("repeat", "target", "scope"):
+    for key in INTERACTIONS:
         if strict or key in checks:
             value = checks.get(key)
             require(value in ("pass", "N/A", "risk", "missing", "fail"), f"missing or invalid {key} check")
@@ -158,6 +164,25 @@ def check_attempt(v, root, seen, order, baseline, strict):
         return check_scores(v, root, pairs, baseline)
 
 
+def check_fix(v, parent, seen, root):
+    fix = v["fix"]
+    require(isinstance(fix, dict) and fix.get("check") in INTERACTIONS, "invalid fix check")
+    key = fix["check"]
+    old, new = parent["checks"], v["checks"]
+    require(old[key] == "risk" and new[key] == "pass", "fix requires risk to pass on the same check")
+    require(all(new[k] != "risk" or old[k] == "risk" for k in INTERACTIONS), "fix introduced a new risk")
+    register(seen, fix.get("verifier"))
+    path = evidence(root, fix.get("evidence"))
+    receipt = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+    require(isinstance(receipt, dict) and type(receipt.get("parent")) is int and
+            type(receipt.get("candidate")) is int and receipt["parent"] == v["parent"] and
+            receipt["candidate"] == v["id"] and receipt.get("check") == key and
+            receipt.get("verifier") == fix["verifier"], "fix receipt must match pair, check and verifier")
+    require(receipt.get("confirmed") is True and
+            all(text(receipt.get(k)) for k in ("input", "before", "after", "deliberate")) and
+            receipt["before"].strip() != receipt["after"].strip(), "missing verified fix observations")
+
+
 def check_recoveries(final, failed, selected, seen, root):
     require(final.get("resolved") is True, "unresolved shared or retained critical failure requires withholding")
     rows = final.get("recoveries")
@@ -196,6 +221,7 @@ def validate(run, root, require_trials=False):
             "attempts must count every round after 0")
     if not partial or "inventory" in run:
         evidence(root, run.get("inventory"))
+    require_trials = require_trials or any(isinstance(v, dict) and "fix" in v for v in versions)
     tasks = run.get("tasks")
     if require_trials or "tasks" in run:
         check_contracts(tasks, require_trials, run.get("omitted", {}))
@@ -204,6 +230,7 @@ def validate(run, root, require_trials=False):
         try:
             require(isinstance(v, dict) and type(v.get("id")) is int and v["id"] == i,
                     "expected contiguous iteration IDs starting at zero")
+            require("fix" not in v or v.get("status") == "accepted", "fix only applies to an accepted tie")
             if not i:
                 require(v.get("status") == "original" and v.get("parent") is None,
                         "iteration 0 must be the original with no parent")
@@ -233,6 +260,8 @@ def validate(run, root, require_trials=False):
                               if m["critical"] and not m["parent"])
             if v["status"] == "accepted":
                 require("inventory" in run, "cannot accept without an inventory")
+                if "fix" in v:
+                    check_fix(v, versions[best], seen, root)
                 best = i
         except (OSError, ValueError) as error:
             raise ValueError(f"iteration {i}: {error}") from error
@@ -252,7 +281,7 @@ def validate(run, root, require_trials=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
-    parser.add_argument("--require-trials", action="store_true", help="require v0.5 task contracts and interaction checks")
+    parser.add_argument("--require-trials", action="store_true", help="require task contracts and interaction checks")
     args = parser.parse_args()
     try:
         run = json.loads(args.run.read_text(encoding="utf-8"), object_pairs_hook=unique)

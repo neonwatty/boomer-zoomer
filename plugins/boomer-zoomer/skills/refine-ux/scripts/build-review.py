@@ -88,6 +88,28 @@ def scores(raw):
     return result
 
 
+def key_changes(raw, result, playable):
+    """Only feature comparisons a reader can inspect on the opening pair."""
+    if "key_changes" not in raw and "blocker" not in raw:
+        return
+    keys = raw.get("key_changes")
+    require(isinstance(keys, list) and 1 <= len(keys) <= 3 and
+            all(isinstance(k, str) for k in keys) and len(set(keys)) == len(keys),
+            "key_changes requires one to three distinct screen IDs")
+    if "blocker" in raw:
+        require(raw["blocker"] in keys and result.get("warning"),
+                "blocker needs a warning and a screen in key_changes")
+        result["blocker"] = raw["blocker"]
+    start = playable[result["selected"] or max(playable)]
+    notes = start["comparisons"].get("0", {})
+    for key in keys:
+        require(key in playable[0]["views"] and key in start["views"],
+                f"key_changes needs matched opening captures for {key}")
+        require(key in notes and (notes[key] or key == result.get("blocker")),
+                f"key_changes needs opening comparison notes for {key}")
+    result["key_changes"] = keys
+
+
 def prepare(raw, root, live=False):
     """Allowlist display fields. Never ship the reviewer ledger in the viewer."""
     result = fields(raw, ("title",), ("warning",))
@@ -150,6 +172,7 @@ def prepare(raw, root, live=False):
     require(type(selected) is int and selected in playable and
             playable[selected]["status"] in ("original", "accepted"), "invalid selected version")
     result.update(screens=screens, selected=selected, versions=versions)
+    key_changes(raw, result, playable)
     return result
 
 

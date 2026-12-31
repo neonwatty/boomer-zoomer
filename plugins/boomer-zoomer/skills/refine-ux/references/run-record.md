@@ -70,6 +70,29 @@ The example illustrates the record format for a narrow fixture. For a full workf
 - Record final reserved validation separately, including fresh reviewers for a comparison. If iteration 0 remains selected, a single fresh A and B suffice. Use `pass`, `failed`, `shared`, `unavailable` (no reserved task) or `incomplete`. Keep `recommendation` at `withheld` unless validation passed. After a shared critical failure or one on the selected version, also follow [recovery verification](#recovery-verification).
 - If the evaluation itself stops early, use `final.result: incomplete` with the blocker. Keep the requested attempt count and omit unstarted rounds. Record blocked evaluations as `held` with `outcome: incomplete`, omitting unavailable scores and identities. Never invent reviewers. For critique or historical review, display available evidence without claiming this validation passed.
 
+## Verified fix on a core tie
+
+Use `fix` only on an accepted attempt whose core criteria are all unchanged and whose [independent replay](interactions.md#independent-replay-on-a-core-tie) confirmed a consequential fix. Record the decision in `reason` and add the following field to the attempt.
+
+```json
+{"fix": {"check": "repeat", "verifier": "fresh-7", "evidence": "repeat-1.json"}}
+```
+
+Keep a separate receipt in `repeat-1.json`. Use the actual parent and candidate IDs, the same check and the same fresh verifier ID.
+
+```json
+{
+  "parent": 0, "candidate": 1, "check": "repeat", "verifier": "fresh-7",
+  "input": "With an empty queue, submit one request twice at the same point, 180 ms apart.",
+  "before": "Two new request IDs persisted on reload.",
+  "after": "One new request ID persisted on reload.",
+  "deliberate": "A second intentional submission added its own request and preserved the first.",
+  "confirmed": true
+}
+```
+
+A `fix` requires full trial contracts and interaction checks even without `--require-trials`. The validator checks the pair, gate transition, verifier identity and required observations. The coordinator checks the raw traces and whether the evidence supports confirmation. Keep the receipt private. Existing final validation and recovery requirements still apply.
+
 ## Recovery verification
 
 Carry forward each critical task failed by the selected version or by both sides, including failures on rejected attempts or alongside another regression. Use stable `matches[].task` IDs from the frozen contract. If any such failure is unnamed, unsupported or unresolved, keep the recommendation `withheld`. Retaining a provisional best is still allowed.

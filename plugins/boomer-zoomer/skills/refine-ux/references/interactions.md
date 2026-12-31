@@ -15,3 +15,11 @@ Record each result in `checks` with the existing gates. Use `pass` for verified 
 - **risk** · A confirmed inherited problem or credible unresolved inherited exposure can remain on a provisional best. Withhold a recommendation until the selected design is cleared. Preserve any separate critical-task recovery requirements.
 
 Use the strongest applicable decision. Treat additional failures found after scoring under the same rules. These checks do not add points, behavioral measures or scripted mistakes to the uncoached trials.
+
+## Independent replay on a core tie
+
+If every applicable core criterion is unchanged, an inherited `repeat`, `target` or `scope` risk may justify selection only when all the following hold.
+
+- The actual parent carries `risk` and the candidate passes the same check. A fresh verifier outside the design and review teams independently reproduces a consequential effect on the parent and verifies the fix on the candidate. A possible exposure, a moving control or a cosmetic change alone cannot qualify.
+- Give the verifier neutral copies, the intent, conditions and input sequence. Withhold scores, chronology and expected outcomes. Compare the same inputs, timing, viewport and starting state. Inspect what actually changed, including protected state. Also try the next action deliberately at normal speed, including a quick legitimate repeat where supported. A disabled workflow or swallowed valid action fails the behavior check.
+- Keep the usual product, behavior and theme gates. Require a clear matched outcome, no new risk or regression and an independent blind vote for the candidate. Keep scores unchanged. If confirmed, add a [fix receipt](run-record.md#verified-fix-on-a-core-tie). Without confirmation retain the incumbent. Other unresolved risks still block a recommendation.

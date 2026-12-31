@@ -12,6 +12,16 @@ python3.12 evals/run.py --ref v0.3.0
 
 Add `--out /path/to/new-private-folder` to keep the extracted skill, four HTML controls and results.json outside the repository. The runner exits 0 for agreement, 1 for a mismatch and 2 for a failed positive control. The [repair desk protocol](repair.md) adds seven interaction records after the first 16, three matched browser comparisons and six replay checks. Run the browser and reviewer checks privately. The original seven controls had one mismatch on v0.3.0. The 0.4.0 set added seven controls. The 0.4.1 pair adds a valid resumed task and the same record with a skipped recovery judgment. Report these two separately for older versions. A complete v0.3.0 run still exits 1. Inspect each rejection reason and exclude unrelated errors. An exception or failed positive control invalidates the comparison.
 
+## Core ties, task briefs and review navigation
+
+Keep the 23 existing controls as the compatibility check. The four `tie_decisions` in the same output test a change in policy. A mismatch here exits 1. The older rule intentionally refused *every* tied promotion. Check the reason on each record. A verified consequential fix should pass under 0.6. Reject a cosmetic tie, a fix that disables the workflow and a tie without independent proof.
+
+1. Use the repair desk's `repeat` and ordinary modes as neutral copies. Have a fresh verifier finish one repair with two taps at the same spot, then reload. Compare persisted tickets. Separately try an intentional finish for another repair. A disabled action is a regression. Keep the verifier separate from the comparative voter.
+2. Give two fresh planners the same unseen inventory, one protocol each and no key. Ask each for three tasks, the actual tester briefs and one reserve. After both finish, have another reader grade the anonymized plans against a key sealed before implementation. Check for plausible competing actions, premature hints, unverifiable promises and predictions from visible evidence. Keep the private case outside the repo and retire it after the comparison.
+3. Build both viewers on one display record with three screens, two ordered `key_changes`, a visible warning and a `blocker` among those two. In 0.6, open All screens, pick the unfeatured screen and use the slider and parent toggle. Check that View issue returns to the initial pair on the correct screen. Repeat at phone width and on a legacy record without the new fields.
+
+## Browser evidence
+
 Optional browser evidence needs Playwright and Chromium. With Chrome already installed, this is a complete local example after exporting the folder above.
 
 ```sh

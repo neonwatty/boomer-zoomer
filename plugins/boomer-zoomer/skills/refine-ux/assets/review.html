@@ -215,7 +215,7 @@
     root.replaceChildren(make('div', 'bz-warning', 'This is a review template. Build it with a validated run to see the comparison.'));
     return;
   }
-  const versions = run.versions.filter(v => v.status !== 'verification');
+  const versions = run.versions;
   const selected = versions.find(v => v.id === run.selected);
   const original = versions[0];
   const single = versions.length === 1;

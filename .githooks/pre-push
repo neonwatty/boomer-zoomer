@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+while read -r local_ref local_oid remote_ref _; do
+    if [ "$remote_ref" = refs/heads/main ]; then
+        echo "Use a pull request to update main." >&2
+        exit 1
+    fi
+    [ "$local_ref" = "(delete)" ] && continue
+    .venv/bin/python tools/check.py "$local_oid" </dev/null
+done

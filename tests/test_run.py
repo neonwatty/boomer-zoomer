@@ -170,6 +170,17 @@ class RunTests(unittest.TestCase):
         self.run_data["recommendation"] = "withheld"
         self.check()
 
+    def test_perfect_candidate_cannot_mask_a_shared_critical_failure(self):
+        self.write("after.json", dict.fromkeys(BASE, 2))
+        self.v["scores"].update(core=[50, 100], visual=[4, 8], task=["0/1", "0/1"])
+        self.v.update(outcome="shared", matches=[
+            dict(task="Recover the original record", parent=False, candidate=False, critical=True)
+        ])
+        self.run_data["final"]["reason"] = "Other tasks passed."
+        self.check("unresolved shared")
+        self.run_data["recommendation"] = "withheld"
+        self.check()
+
     def test_holdout_failure_and_partial_records(self):
         self.run_data["final"]["result"] = "failed"
         self.check("withhold")

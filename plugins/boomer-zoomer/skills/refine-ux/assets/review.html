@@ -1,86 +1,640 @@
 <div id="bz-review">
-  <style>
-    #bz-review {color-scheme:light dark; color:light-dark(#232a34,#edf0f5); font:14px/1.45 system-ui,sans-serif}
-    #bz-review [hidden] {display:none!important}
-    #bz-review .bz-bar {display:grid; gap:8px; margin:0 0 12px}
-    #bz-review .bz-heading {display:flex; flex-wrap:wrap; align-items:center; gap:5px 12px; padding-inline-end:72px}
-    #bz-review .bz-heading strong {font-size:16px; font-variant-numeric:tabular-nums}
-    #bz-review .bz-heading span {font-size:13px; color:light-dark(#506071,#c6d1de)}
-    #bz-review .bz-track {display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center}
-    #bz-review .bz-track input {width:100%; margin:0; height:38px; accent-color:light-dark(#355eaf,#a8c4ff); cursor:pointer}
-    #bz-review .bz-bar button {font:inherit; font-weight:500; background:light-dark(#f1f4f7,#303740); color:inherit; border:0; border-radius:10px; cursor:pointer; min-width:42px; min-height:38px; padding:5px 12px}
-    #bz-review .bz-bar button:hover {background:light-dark(#e3e9ef,#424c59)}
-    #bz-review .bz-bar button[aria-disabled=true] {opacity:.48; cursor:default}
-    #bz-review .bz-caption {display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; justify-content:space-between}
-    #bz-review .bz-caption button {font-size:13px}
-    @media (pointer:coarse) {#bz-review .bz-bar button,#bz-review .bz-track input {min-height:44px; min-width:44px}}
-  </style>
-  <div class="bz-bar" role="group" aria-label="Review iterations">
-    <div class="bz-heading" aria-live="polite" aria-atomic="true">
-      <strong data-number></strong>
-      <span data-decision></span>
+<style>
+#bz-review{container-type:inline-size;color-scheme:light dark;--txt:light-dark(#1d2431,#f4f5f8);--soft:light-dark(#5e6877,#bbc1ce);--rule:light-dark(#dcdfe6,#42434d);--paper:light-dark(#fff,#1d1f24);--wash:light-dark(#f4f5f8,#282a31);--accent:light-dark(#5748bd,#c3baff);--hi:light-dark(#f1efff,#312d47);--key:light-dark(#5748bd,#7864dc);--white:light-dark(#fff,#fff);color:var(--txt);font:14px/1.42 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;letter-spacing:-.1px;background:light-dark(#fff,#191a1c);padding:10px;border-radius:12px;overflow-wrap:anywhere}
+#bz-review *{box-sizing:border-box;min-width:0}
+#bz-review [hidden]{display:none!important}
+#bz-review button,#bz-review input{font:inherit;color:inherit;cursor:pointer}
+#bz-review button{background:none;border:0;padding:0}
+#bz-review button:disabled{opacity:.42;cursor:default}
+#bz-review button:focus-visible,#bz-review input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#bz-review .bz-mast,#bz-review .bz-tools,#bz-review .bz-pill,#bz-review .bz-head,#bz-review .bz-slide,#bz-review .bz-sync,#bz-review .bz-stats{display:flex;align-items:center}
+#bz-review .bz-mast{gap:9px;flex-wrap:wrap;padding:3px 70px 13px 1px}
+#bz-review .bz-mast strong{font-size:17px;font-weight:650;letter-spacing:-.45px}
+#bz-review .bz-mast span{color:var(--soft);font-size:13px}
+#bz-review .bz-logo{width:24px;height:24px;color:light-dark(#0b8064,#70e1c2);flex-shrink:0}
+#bz-review .bz-tools{gap:8px 14px;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+#bz-review .bz-pill{flex-wrap:wrap;padding:3px;gap:2px;background:var(--wash);border-radius:10px}
+#bz-review .bz-pill button{padding:6px 13px;border-radius:7px;font-size:13px;color:var(--soft);font-weight:510}
+#bz-review .bz-pill button[aria-pressed=true]{color:var(--txt);background:var(--paper);box-shadow:0 1px 3px #0002}
+#bz-review .bz-tools label{cursor:pointer;display:flex;align-items:center;font-size:13px;gap:6px;min-height:29px}
+#bz-review .bz-tools input{accent-color:var(--key);width:15px;height:15px;margin:0}
+#bz-review .bz-checks{display:flex;gap:3px 13px;align-items:center;flex-wrap:wrap}
+#bz-review .bz-grid{display:grid;grid-template-columns:minmax(0,1fr) 234px;gap:18px}
+#bz-review .bz-frames{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+#bz-review .bz-head{min-height:34px;line-height:1.2;justify-content:space-between;font-weight:580;font-size:13px;gap:6px}
+#bz-review .bz-head small{font-size:12px;font-weight:460;color:var(--soft)}
+#bz-review .bz-head .bz-chosen{color:light-dark(#07624e,#7ddbb8);font-weight:600}
+#bz-review .bz-stage{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+#bz-review .bz-stage>.bz-shot{grid-area:1/1}
+#bz-review .bz-shot{position:relative;display:block}
+#bz-review .bz-hit{position:absolute;z-index:2;pointer-events:none;border:1.5px solid color-mix(in srgb,var(--accent) 53%,transparent);border-radius:7px;transition:background-color .12s}
+#bz-review .bz-hit.is-on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);z-index:3}
+#bz-review .bz-dot{display:flex;align-items:center;justify-content:center;flex:none;border-radius:999px;width:21px;height:21px;background:var(--paper);border:1.5px solid var(--accent);font-size:12px;font-weight:650;color:var(--accent);line-height:1}
+#bz-review .is-on .bz-dot{color:var(--white);background:var(--key);border-color:var(--key)}
+#bz-review .bz-hit button{pointer-events:auto;position:absolute;right:-15px;top:50%;transform:translateY(-50%);height:34px;width:34px;display:grid;place-items:center;border-radius:99px}
+#bz-review .bz-hit button .bz-dot{box-shadow:0 0 0 2px var(--paper)}
+#bz-review .bz-margin{border-left:1px solid var(--rule);padding-left:14px}
+#bz-review .bz-heading{font-size:13px;font-weight:610;line-height:34px}
+#bz-review .bz-records{display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+#bz-review .bz-comment{display:flex;align-items:flex-start;gap:8px;padding:11px 9px;text-align:left;border-radius:10px;width:100%;transition:background-color .12s}
+#bz-review .bz-comment:hover,#bz-review .bz-pill button:hover,#bz-review .bz-skip:hover{background:var(--wash)}
+#bz-review .bz-comment.is-on{background:var(--hi)}
+#bz-review .bz-comment strong{font-size:13px;font-weight:610;line-height:20px;display:block;margin-bottom:3px}
+#bz-review .bz-comment .bz-note,#bz-review .bz-same{font-size:13px;color:var(--soft);line-height:1.4;display:block}
+#bz-review .bz-comment.is-on .bz-note{color:var(--txt)}
+#bz-review .bz-same{padding:10px 1px}
+#bz-review .bz-same button{display:block;color:var(--accent);font-weight:590;padding:8px 0}
+#bz-review .bz-rail{padding:12px 0 0;margin-top:14px;border-top:1px solid var(--rule)}
+#bz-review .bz-slide{gap:12px}
+#bz-review .bz-slide input{display:block;margin:0;width:100%;height:32px;accent-color:var(--key)}
+#bz-review .bz-slide .bz-current{font-variant-numeric:tabular-nums;min-inline-size:10ch;font-size:13px;font-weight:570;white-space:nowrap;flex-shrink:0}
+#bz-review .bz-skip{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:50%;flex:none}
+#bz-review .bz-sync{gap:5px;color:var(--soft);font-size:12px}
+#bz-review .bz-stats{gap:4px 17px;color:var(--soft);font-size:12.5px;margin:9px 0 1px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#bz-review .bz-stats b{font-weight:580;color:var(--txt)}
+#bz-review .bz-mini{display:none}
+#bz-review .bz-name{color:var(--soft);font-size:12.5px}
+#bz-review .bz-status{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#bz-review .bz-center{flex:1}
+#bz-review .bz-steps{position:relative;margin:0 8px;height:18px}
+#bz-review .bz-steps button{position:absolute;font-size:12px;color:var(--soft);width:36px;transform:translateX(-50%);padding:2px 0;top:-6px}
+#bz-review .bz-steps button[aria-pressed=true]{color:var(--accent);font-weight:700}
+#bz-review .bz-mast .bz-pill{margin-inline-start:auto}
+#bz-review .bz-mast strong{margin-right:4px}
+#bz-review .bz-tools .bz-pill{max-width:100%}
+#bz-review .bz-grid.bz-wide,#bz-review .bz-frames.bz-single{grid-template-columns:minmax(0,1fr)}
+#bz-review .bz-asset{display:block;width:100%;height:auto;border-radius:8px;outline:1px solid var(--rule);outline-offset:-1px}
+#bz-review .bz-empty{display:grid;place-items:center;padding:16px;min-height:140px;background:var(--wash);border-radius:9px;font-size:13px;color:var(--soft)}
+#bz-review .bz-subtle{color:var(--soft);font-size:12px}
+#bz-review .bz-note{margin-block-start:3px}
+#bz-review .bz-note b{font-weight:610}
+#bz-review .bz-stats span{display:inline-block}
+#bz-review .bz-stats b{white-space:nowrap}
+#bz-review .bz-status{min-height:24px}
+#bz-review .bz-status button,#bz-review .bz-line button{color:var(--accent);font-size:12.5px;font-weight:600}
+#bz-review .bz-status button:hover,#bz-review .bz-line button:hover{text-decoration:underline}
+#bz-review .bz-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 9px;font-size:13px;margin-top:8px}
+#bz-review .bz-line strong{font-weight:610}
+#bz-review .bz-reason{display:block;margin-top:4px;font-size:12.5px;color:var(--soft)}
+#bz-review .bz-warning{padding:8px 11px;border-left:3px solid light-dark(#a24f03,#eab771);background:light-dark(#fff5e7,#37291b);border-radius:4px;font-size:13px;margin-bottom:12px}
+#bz-review .bz-preview{display:block;border:1px solid var(--rule);border-radius:10px;background:var(--paper);width:100%;height:600px}
+#bz-review .bz-live .bz-subtle{margin-bottom:8px}
+#bz-review .bz-ticks-dense .bz-steps button:not([aria-pressed=true]){display:none}
+#bz-review .bz-head span,#bz-review .bz-head small{white-space:nowrap}
+#bz-review .bz-head small{overflow:hidden;text-overflow:ellipsis}
+@container (max-width:910px){
+ #bz-review .bz-grid{grid-template-columns:minmax(0,1fr) clamp(174px,26%,228px);gap:14px}
+ #bz-review .bz-margin{padding-left:9px}
+ #bz-review .bz-frames{gap:14px}
+ #bz-review .bz-comment{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:5px 7px;padding:9px 7px}
+ #bz-review .bz-comment>span:nth-child(2){display:contents}
+ #bz-review .bz-comment .bz-note{grid-column:1/-1;font-size:12.5px}
+ #bz-review .bz-comment strong{margin:0;line-height:1.3}
+ #bz-review .bz-stats{gap:5px 10px}
+}
+@container (max-width:649px){
+ #bz-review .bz-grid{grid-template-columns:minmax(0,1fr) clamp(110px,35%,211px);gap:13px}
+ #bz-review .bz-frames{grid-template-columns:1fr}
+ #bz-review .bz-mini{display:flex;margin:8px 0 3px}
+ #bz-review .bz-mini button{flex:1}
+ #bz-review .bz-frame[data-small=hide]{display:none}
+ #bz-review .bz-mast{padding-inline-end:0;flex-wrap:wrap}
+ #bz-review .bz-mast .bz-pill{margin-inline-start:0}
+ #bz-review .bz-pill button{padding-inline:9px}
+ #bz-review .bz-checks{gap:3px 15px}
+ #bz-review .bz-slide{gap:8px}
+ #bz-review .bz-comment{padding:8px 6px}
+}
+@container (max-width:490px){
+ #bz-review .bz-margin{padding-left:6px}
+ #bz-review .bz-comment{padding:7px 5px;gap:5px;grid-template-columns:18px 1fr}
+ #bz-review .bz-comment .bz-dot{width:18px;height:18px;font-size:11px}
+ #bz-review .bz-comment .bz-note,#bz-review .bz-comment strong,#bz-review .bz-heading,#bz-review .bz-same{font-size:12px}
+ #bz-review .bz-head small{font-size:11px}
+ #bz-review .bz-slide{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px}
+ #bz-review .bz-slide .bz-current{grid-column:1/-1}
+ #bz-review .bz-slide .bz-steps{display:none}
+ #bz-review .bz-stats{display:grid;font-size:12px}
+ #bz-review .bz-rail{padding-top:8px;margin-top:8px}
+}
+@container (max-width:390px){
+ #bz-review .bz-comment{grid-template-columns:1fr}
+ #bz-review .bz-line{display:grid;gap:4px}
+ #bz-review .bz-mast .bz-pill{width:100%}
+ #bz-review .bz-mast .bz-pill button{flex:1}
+ #bz-review .bz-head,#bz-review .bz-head small{font-size:12px}
+ #bz-review .bz-tools label{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#bz-review *{transition:none!important}}
+@media(pointer:coarse){#bz-review .bz-pill button,#bz-review .bz-skip,#bz-review .bz-tools label,#bz-review .bz-slide input{min-height:44px}#bz-review .bz-hit button{width:44px;height:44px;right:-24px}#bz-review .bz-skip{width:44px}#bz-review .bz-steps{height:37px}#bz-review .bz-steps button{height:44px;width:44px;top:-4px}}
+
+</style>
+
+<div class="bz-mast">
+  <svg class="bz-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+  <strong data-title>Design review</strong>
+  <div class="bz-pill" role="group" aria-label="View mode">
+    <button type="button" data-mode="compare">Compare</button>
+    <button type="button" data-mode="explore">Explore</button>
+  </div>
+</div>
+<div class="bz-warning" data-warning role="status" hidden></div>
+<div class="bz-tools">
+  <div class="bz-pill" role="group" aria-label="Screen shown in both versions" data-screens></div>
+  <div class="bz-checks">
+    <label><input type="checkbox" data-parent>Compare with parent</label>
+    <label><input type="checkbox" checked data-pins>Show pins</label>
+  </div>
+</div>
+<div class="bz-grid">
+  <div>
+    <div class="bz-compare">
+      <div class="bz-status">
+        <span class="bz-sync"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg><span data-caption></span></span>
+        <button type="button" data-replay hidden>Replay together</button>
+      </div>
+      <div class="bz-pill bz-mini" role="group" aria-label="Show capture">
+        <button type="button" data-side="0">Before</button>
+        <button type="button" data-side="1">After</button>
+      </div>
+      <div class="bz-frames">
+        <div class="bz-frame"><div class="bz-head"><span></span><small></small></div><div class="bz-stage"></div></div>
+        <div class="bz-frame"><div class="bz-head"><span></span><small></small></div><div class="bz-stage"></div></div>
+      </div>
+      <div class="bz-subtle" data-playback role="status" hidden></div>
     </div>
-    <div class="bz-track">
-      <button type="button" data-step="-1" aria-label="Previous iteration">←</button>
-      <input type="range" min="0" step="1" value="0" aria-label="Iteration">
-      <button type="button" data-step="1" aria-label="Next iteration">→</button>
+    <div class="bz-live" hidden>
+      <div class="bz-subtle">Each version keeps its own state. If a preview is blocked, open the corresponding file in the report.</div>
+      <div data-live></div>
     </div>
-    <div class="bz-caption">
-      <span data-summary></span>
-      <button type="button" data-retained>Show selected</button>
+    <div class="bz-rail" role="group" aria-label="Review iterations">
+      <div class="bz-slide">
+        <span class="bz-current"></span>
+        <button type="button" class="bz-skip" data-move="-1" aria-label="Previous iteration"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg></button>
+        <div class="bz-center">
+          <input type="range" min="0" max="0" step="1" value="0" aria-label="Iteration">
+          <div class="bz-steps"></div>
+        </div>
+        <button type="button" class="bz-skip" data-move="1" aria-label="Next iteration"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <div class="bz-line"><strong data-decision></strong><span data-summary></span><button type="button" data-retained></button></div>
+        <span class="bz-reason" data-reason hidden></span>
+        <div class="bz-stats"></div>
+      </div>
     </div>
   </div>
-  <div data-previews>
-    <!-- Insert the ordered iteration sections here. -->
-  </div>
-  <script>
-  (() => {
-    const root = document.getElementById('bz-review');
-    const bar = root.querySelector('.bz-bar');
-    const views = Array.from(root.querySelectorAll('[data-previews] > [data-iteration]'));
-    const range = bar.querySelector('input');
-    const steps = bar.querySelectorAll('[data-step]');
-    const best = views.findIndex(view => view.hasAttribute('data-selected'));
-    const jump = bar.querySelector('[data-retained]');
-    bar.hidden = views.length < 2;
-    if (!views.length) return;
-    range.max = String(views.length - 1);
-    jump.hidden = best < 0;
-    if (best >= 0) jump.textContent = 'Selected · ' + views[best].dataset.iteration;
-    function show(index) {
-      const i = Math.min(views.length - 1, Math.max(0, index));
-      const {iteration, status, title} = views[i].dataset;
-      const name = 'Iteration ' + iteration;
-      const decision = [status, i === best ? 'Selected' : ''].filter(Boolean).join(' · ');
-      range.value = String(i);
-      range.setAttribute('aria-valuetext', [name, decision, title].filter(Boolean).join(', '));
-      bar.querySelector('[data-number]').textContent = name;
-      bar.querySelector('[data-decision]').textContent = decision;
-      bar.querySelector('[data-summary]').textContent = title || '';
-      steps[0].setAttribute('aria-disabled', String(i === 0));
-      steps[1].setAttribute('aria-disabled', String(i === views.length - 1));
-      jump.setAttribute('aria-disabled', String(i === best));
-      views.forEach((view, n) => { view.hidden = n !== i; });
+  <aside class="bz-margin" aria-label="Comments linked to numbered pins">
+    <div class="bz-heading">What changed</div>
+    <div class="bz-records"></div>
+  </aside>
+</div>
+<script type="application/json" data-run>__BZ_RUN_JSON__</script>
+<script>
+(() => {
+  const root = document.currentScript?.closest('#bz-review') || document.getElementById('bz-review');
+  const one = selector => root.querySelector(selector);
+  const all = selector => Array.from(root.querySelectorAll(selector));
+  const make = (tag, cls, copy) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (copy != null) el.textContent = copy;
+    return el;
+  };
+  const button = (cls, copy) => {
+    const el = make('button', cls, copy);
+    el.type = 'button';
+    return el;
+  };
+  const press = (el, active) => el.setAttribute('aria-pressed', String(active));
+  const label = (el, text) => el.setAttribute('aria-label', text);
+  let run;
+  try {
+    run = JSON.parse(one('[data-run]').textContent);
+  } catch {
+    root.replaceChildren(make('div', 'bz-warning', 'This is a review template. Build it with a validated run to see the comparison.'));
+    return;
+  }
+  const versions = run.versions.filter(v => v.status !== 'verification');
+  const selected = versions.find(v => v.id === run.selected);
+  const original = versions[0];
+  const single = versions.length === 1;
+  const hasLive = versions.some(v => v.live);
+  one('[data-mode]').parentElement.hidden = !hasLive;
+  one('[data-parent]').parentElement.hidden = !versions.some(v => v.parent > 0);
+  const start = selected === original ? versions[versions.length - 1] : selected;
+  const first = run.screens.find(s => start.comparisons?.[0]?.[s.id]?.length) || run.screens[0];
+  const state = { mode:'compare', screen:first.id, id:start.id, parent:false, pins:true, point:0, side:1 };
+  const screens = one('[data-screens]');
+  const frames = all('.bz-frame');
+  const notes = one('.bz-records');
+  const slider = one('.bz-slide input');
+  const replay = one('[data-replay]');
+  const playback = one('[data-playback]');
+  const live = one('[data-live]');
+  const liveViews = new Map();
+  const explore = () => state.mode === 'explore';
+  const steps = () => (explore() || single) ? versions : versions.slice(1);
+  const current = () => versions.find(v => v.id === state.id);
+  const prior = () => state.parent && current().parent != null
+    ? versions.find(v => v.id === current().parent) : original;
+  const status = v => v === selected ? 'Selected' : v.status[0].toUpperCase() + v.status.slice(1);
+
+  one('[data-title]').textContent = run.title;
+  one('[data-warning]').textContent = run.warning || '';
+  one('[data-warning]').hidden = !run.warning;
+  one('.bz-mini').hidden = single;
+  one('.bz-checks').hidden = single;
+  one('.bz-frames').classList.toggle('bz-single', single);
+  const screenButtons = run.screens.map(s => {
+    const el = button('', s.title);
+    el.dataset.scene = s.id;
+    screens.append(el);
+    return el;
+  });
+
+  // Keep every stop on the same horizontal track, even with rejected branches and gaps.
+  function updateSlider() {
+    const stops = steps();
+    const v = current();
+    const index = stops.indexOf(v);
+    const ticks = one('.bz-steps');
+    const text = 'Iteration ' + v.id;
+    one('.bz-current').textContent = text;
+    one('.bz-slide').hidden = stops.length < 2;
+    slider.max = String(stops.length - 1);
+    slider.disabled = stops.length < 2;
+    slider.value = String(index);
+    slider.setAttribute('aria-valuetext', text + ', ' + status(v));
+    all('[data-move]').forEach(b => { b.disabled = !stops[index + Number(b.dataset.move)]; });
+    if (ticks.childElementCount !== stops.length) {
+      ticks.replaceChildren();
+      one('.bz-center').classList.toggle('bz-ticks-dense', stops.length > 8);
+      stops.forEach((version, i) => {
+        const tick = button('', version.id);
+        tick.dataset.to = version.id;
+        tick.style.left = (stops.length > 1 ? i * 100 / (stops.length - 1) : 50) + '%';
+        label(tick, 'Iteration ' + version.id + ', ' + status(version));
+        ticks.append(tick);
+      });
     }
-    function choose(index) {
-      show(index);
-      const iteration = views[range.valueAsNumber].dataset.iteration;
-      window.openai?.setWidgetState?.({modelContent:{viewedIteration:iteration},privateContent:null})?.catch(() => {});
+    Array.from(ticks.children).forEach((tick, i) => press(tick, i === index));
+    const jump = one('[data-retained]');
+    jump.textContent = 'Selected · ' + selected.id;
+    jump.hidden = selected === v || (!explore() && selected === original);
+  }
+
+  function showDecision(v) {
+    one('[data-decision]').textContent = 'Iteration ' + v.id + ' · ' + status(v)
+      + (v === selected ? ' (' + v.status + ')' : '');
+    one('[data-summary]').textContent = v.summary;
+    one('[data-reason]').textContent = v.reason || '';
+    one('[data-reason]').hidden = !v.reason;
+    const stats = one('.bz-stats');
+    stats.replaceChildren();
+    if (!v.scores || v === original) {
+      stats.textContent = v === original ? 'Original version' : 'No paired scores recorded.';
+      return;
     }
-    function restore(saved) {
-      const id = saved?.modelContent?.viewedIteration;
-      show(Math.max(0, views.findIndex(view => view.dataset.iteration === id)));
+    const s = v.scores;
+    stats.append(make('span', '', 'Scored pair ' + v.parent + ' → ' + v.id));
+    function metric(name, pair, unit = '') {
+      const line = make('span', '', name + ' ');
+      line.append(make('b', '', pair.map(x => x === null || x === '' ? '?' : x).join(' → ')), unit);
+      stats.append(line);
     }
-    range.addEventListener('input', () => choose(range.valueAsNumber));
-    steps.forEach(button => button.addEventListener('click', () => {
-      if (button.getAttribute('aria-disabled') !== 'true') choose(range.valueAsNumber + Number(button.dataset.step));
-    }));
-    jump.addEventListener('click', () => { if (best >= 0) choose(best); });
-    restore(window.openai?.widgetState);
-    window.addEventListener('openai:set_globals', event => {
-      const globals = event.detail?.globals;
-      if (globals && 'widgetState' in globals) restore(globals.widgetState);
+    metric('Core UX', s.core, ' /100');
+    if (s.max) metric('Visual design & fluidity', s.visual, ' /' + s.max);
+    else stats.append(make('span', '', 'Visual design & fluidity · N/A'));
+    metric('Task completion', s.task);
+    if (s.choice) stats.append(make('span', '', 'Blind choice · ' + s.choice));
+    if ([...s.core, ...s.visual, ...s.task].some(x => x == null || x === '' || x === '?')) {
+      stats.append(make('span', '', '? = missing evidence'));
+    }
+  }
+
+  // Keep screenshots distinct from live sessions. Load each sandbox only on first use.
+  function showLive(v) {
+    for (const frame of liveViews.values()) frame.hidden = true;
+    if (!liveViews.has(v.id)) {
+      let frame = make('iframe', 'bz-preview');
+      if (v.live && 'srcdoc' in frame) {
+        frame.title = 'Interactive mockup · Iteration ' + v.id;
+        frame.setAttribute('sandbox', 'allow-scripts');
+        frame.setAttribute('referrerpolicy', 'no-referrer');
+        frame.srcdoc = v.live;
+      } else {
+        frame = make('div', 'bz-empty', 'No embedded mockup for iteration ' + v.id + '. Use the playable version in the report.');
+      }
+      live.append(frame);
+      liveViews.set(v.id, frame);
+    }
+    liveViews.get(v.id).hidden = false;
+  }
+
+  // Reserve the tallest capture on this screen on both sides, so dragging never moves the slider.
+  const sized = new Map();
+  function reserve(screen) {
+    if (!sized.has(screen)) {
+      let ratio = 0;
+      const measure = (width, height) => {
+        if (!width || height / width <= ratio) return;
+        ratio = height / width;
+        if (state.screen === screen) setRatio();
+      };
+      sized.set(screen, () => ratio);
+      for (const v of versions) {
+        const view = v.views[screen];
+        if (view?.image) {
+          const img = new Image();
+          img.onload = () => measure(img.naturalWidth, img.naturalHeight);
+          img.src = view.image;
+        }
+        if (view?.video) {
+          const clip = make('video');
+          clip.preload = 'metadata';
+          clip.onloadedmetadata = () => measure(clip.videoWidth, clip.videoHeight);
+          clip.src = view.video;
+        }
+      }
+    }
+    setRatio();
+  }
+  function setRatio() {
+    const ratio = sized.get(state.screen)();
+    for (const el of all('.bz-stage')) {
+      el.style.aspectRatio = ratio ? '1 / ' + ratio : '';
+      const frame = el.parentElement;
+      frame.style.maxWidth = ratio > 1 ? (640 / ratio) + 'px' : '';
+      frame.style.width = '100%';
+      frame.style.justifySelf = 'center';
+    }
+  }
+
+  function capture(frame, v, side, screen) {
+    const head = frame.querySelector('.bz-head');
+    const stage = frame.querySelector('.bz-stage');
+    const title = single ? 'Iteration' : (side ? 'After' : 'Before');
+    head.firstElementChild.textContent = title + ' · ' + v.id;
+    head.lastElementChild.textContent = status(v);
+    head.lastElementChild.classList.toggle('bz-chosen', v === selected);
+    const view = v.views[screen.id];
+    const shot = make('div', 'bz-shot');
+    const missing = () => shot.replaceChildren(make('div', 'bz-empty', 'No capture for ' + screen.title + ' in iteration ' + v.id + '.'));
+    const alt = view?.alt || screen.title + ' · Iteration ' + v.id;
+    if (view?.image) {
+      const img = make('img', 'bz-asset');
+      img.alt = alt;
+      img.onerror = missing;
+      img.src = view.image;
+      shot.append(img);
+    }
+    if (view?.video) {
+      const clip = make('video', 'bz-asset');
+      clip.muted = true;
+      clip.playsInline = true;
+      clip.preload = 'auto';
+      clip.hidden = !!view.image;
+      label(clip, alt);
+      clip.onerror = () => {
+        if (!shot.isConnected) return;
+        playback.textContent = 'Recording unavailable. See the run report.';
+        playback.hidden = false;
+        if (!view.image) missing();
+      };
+      clip.src = view.video;
+      shot.append(clip);
+    }
+    if (!shot.childElementCount) missing();
+    stage.replaceChildren(shot);
+  }
+
+  // Only start matched recordings together. A still or failed recording cannot prove timing.
+  let session = 0;
+  function stopReplay() {
+    session++;
+    all('.bz-shot video').forEach(clip => {
+      clip.pause();
+      const image = clip.parentElement.querySelector('img');
+      clip.hidden = !!image;
+      if (image) image.hidden = false;
     });
-  })();
-  </script>
+    replay.textContent = single ? 'Replay' : 'Replay together';
+    replay.setAttribute('aria-pressed', 'false');
+  }
+  replay.addEventListener('click', async () => {
+    if (replay.getAttribute('aria-pressed') === 'true') return stopReplay();
+    const clips = all('.bz-shot video');
+    const id = ++session;
+    playback.hidden = true;
+    replay.setAttribute('aria-pressed', 'true');
+    replay.textContent = 'Stop replay';
+    try {
+      if (clips.length !== (single ? 1 : 2)) throw new Error('Unavailable');
+      for (const clip of clips) {
+        clip.hidden = false;
+        const image = clip.parentElement.querySelector('img');
+        if (image) image.hidden = true;
+        clip.currentTime = 0;
+        clip.onended = () => {
+          if (session === id && clips.every(c => c.ended)) stopReplay();
+        };
+      }
+      await Promise.all(clips.map(clip => clip.play()));
+    } catch {
+      if (session === id) {
+        stopReplay();
+        playback.textContent = 'Replay unavailable. Open the recordings in the report.';
+        playback.hidden = false;
+      }
+    }
+  });
+
+  function drawNote(note, index) {
+    const marker = () => make('span', 'bz-dot', index + 1);
+    const comment = button('bz-comment');
+    comment.dataset.point = index;
+    const words = make('span');
+    words.append(make('strong', '', note.title));
+    for (const [key, name] of [['before', 'Before'], ['after', 'After'], ['why', 'Why'], ['tradeoff', 'Tradeoff']]) {
+      if (!note[key]) continue;
+      const line = make('span', 'bz-note');
+      line.append(make('b', '', name + ' '), note[key]);
+      words.append(line);
+    }
+    comment.append(marker(), words);
+    notes.append(comment);
+
+    [note.left, note.right].forEach((region, side) => {
+      const shot = frames[side].querySelector('.bz-shot');
+      if (!region || !shot?.querySelector('.bz-asset')) return;
+      const [x, y, w, h] = region;
+      const box = make('div', 'bz-hit');
+      box.dataset.point = index;
+      Object.assign(box.style, { left:x + '%', top:y + '%', width:w + '%', height:h + '%' });
+      const pin = button('');
+      label(pin, (side ? 'After' : 'Before') + ' · ' + (index + 1) + ' · ' + note.title);
+      pin.append(marker());
+      box.append(pin);
+      shot.append(box);
+    });
+  }
+
+  function activate(index) {
+    state.point = index;
+    for (const el of all('[data-point]')) {
+      const active = Number(el.dataset.point) === index;
+      el.classList.toggle('is-on', active);
+      press(el.matches('button') ? el : el.querySelector('button'), active);
+    }
+  }
+
+  // Space notes beside their landmarks when room permits. Never overlap two comments.
+  function placeNotes() {
+    if (!notes.offsetWidth) return;
+    const list = all('.bz-comment');
+    const visible = frames.filter(f => f.offsetWidth).reverse();
+    if (!list.length || !visible.length) return;
+    const start = notes.getBoundingClientRect().top;
+    let stop = visible[0].getBoundingClientRect().bottom;
+    const anchors = list.map((comment, i) => {
+      const box = visible.map(f => f.querySelector('[data-point="' + i + '"]')).find(Boolean);
+      const rect = box?.getBoundingClientRect();
+      return { y:rect ? rect.top + rect.height / 2 : start, h:comment.getBoundingClientRect().height };
+    });
+    for (let i = anchors.length - 1; i >= 0; i--) {
+      const a = anchors[i];
+      a.top = Math.min(a.y - a.h / 2, stop - a.h);
+      stop = a.top - 6;
+    }
+    let cursor = start;
+    list.forEach((el, i) => {
+      const gap = Math.max(0, anchors[i].top - cursor);
+      el.style.marginTop = gap + 'px';
+      cursor += gap + anchors[i].h + 6;
+    });
+  }
+
+  function switchSide() {
+    frames.forEach((f, i) => { f.dataset.small = single || i === state.side ? 'show' : 'hide'; });
+    all('[data-side]').forEach(b => press(b, Number(b.dataset.side) === state.side));
+    placeNotes();
+  }
+
+  function showComparison(v) {
+    const before = prior();
+    const screen = run.screens.find(s => s.id === state.screen);
+    const pair = single ? [v] : [before, v];
+    const records = v.comparisons?.[before.id]?.[screen.id];
+    const views = pair.map(version => version.views[screen.id]);
+    const complete = views.every(view => view?.image || view?.video);
+    const hasVideo = views.some(view => view?.video);
+    const matchedVideo = views.every(view => view?.video);
+    playback.hidden = !hasVideo || matchedVideo;
+    playback.textContent = 'One recording is missing. Synchronized replay is unavailable.';
+    replay.hidden = !matchedVideo;
+    one('[data-caption]').textContent = !complete ? 'Capture missing'
+      : single ? 'Recorded view' : matchedVideo ? 'Matched recordings' : 'Matched captures';
+    one('[data-parent]').checked = state.parent;
+    one('[data-pins]').checked = state.pins;
+    screenButtons.forEach(b => press(b, b.dataset.scene === state.screen));
+    frames[1].hidden = single;
+    reserve(screen.id);
+    pair.forEach((version, i) => capture(frames[i], version, i, screen));
+    notes.replaceChildren();
+    if (!single && state.pins) {
+      if (records?.length) {
+        records.forEach(drawNote);
+        activate(records[state.point] ? state.point : 0);
+      } else {
+        const text = records ? 'No changes recorded on this screen.' : 'No annotations recorded for this pair.';
+        const message = make('div', 'bz-same', text);
+        const other = steps().find(s => s.comparisons?.[state.parent ? s.parent : 0]?.[screen.id]?.length);
+        if (other) {
+          const jump = button('', 'See iteration ' + other.id + ' →');
+          jump.dataset.to = other.id;
+          message.append(jump);
+        }
+        notes.append(message);
+      }
+    }
+    switchSide();
+  }
+
+  function render() {
+    stopReplay();
+    const v = current();
+    const hideNotes = explore() || single || !state.pins;
+    all('[data-mode]').forEach(b => press(b, b.dataset.mode === state.mode));
+    one('.bz-tools').hidden = explore();
+    one('.bz-compare').hidden = explore();
+    one('.bz-live').hidden = !explore();
+    one('.bz-margin').hidden = hideNotes;
+    one('.bz-grid').classList.toggle('bz-wide', hideNotes);
+    updateSlider();
+    showDecision(v);
+    if (explore()) showLive(v);
+    else showComparison(v);
+  }
+
+  function save() {
+    window.openai?.setWidgetState?.({
+      modelContent:{screen:state.screen, iteration:state.id}, privateContent:{...state}
+    })?.catch(() => {});
+  }
+  function restore(saved) {
+    const s = saved?.privateContent;
+    if (!s || !versions.some(v => v.id === s.id) || !run.screens.some(scene => scene.id === s.screen)) return;
+    state.mode = hasLive && s.mode === 'explore' ? 'explore' : 'compare';
+    state.screen = s.screen;
+    state.id = steps().some(v => v.id === s.id) ? s.id : start.id;
+    state.side = s.side === 0 ? 0 : 1;
+    state.parent = s.parent === true;
+    state.pins = s.pins !== false;
+    state.point = Number.isInteger(s.point) && s.point >= 0 ? s.point : 0;
+  }
+
+  function change(patch) {
+    Object.assign(state, {point:0}, patch);
+    if (!steps().includes(current())) state.id = start.id;
+    render();
+    save();
+  }
+  slider.addEventListener('input', () => change({id:steps()[slider.valueAsNumber].id}));
+  one('[data-parent]').addEventListener('change', e => change({parent:e.target.checked}));
+  one('[data-pins]').addEventListener('change', e => change({pins:e.target.checked}));
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled || b === replay) return;
+    const d = b.dataset;
+    if (d.mode) return change({mode:d.mode});
+    if (d.scene != null) return change({screen:d.scene});
+    if (d.move) return change({id:steps()[slider.valueAsNumber + Number(d.move)].id});
+    if (d.to != null) return change({id:Number(d.to)});
+    if ('retained' in d) return change({id:selected.id});
+    if (d.side != null) {
+      state.side = Number(d.side);
+      switchSide();
+      save();
+      return;
+    }
+    const point = b.closest('[data-point]');
+    if (point) {
+      activate(Number(point.dataset.point));
+      save();
+    }
+  });
+  restore(window.openai?.widgetState);
+  render();
+  window.addEventListener('openai:set_globals', event => {
+    const globals = event.detail?.globals;
+    if (!globals || !('widgetState' in globals)) return;
+    const before = JSON.stringify(state);
+    restore(globals.widgetState);
+    if (JSON.stringify(state) !== before) render();
+  });
+  const resize = new ResizeObserver(placeNotes);
+  all('.bz-stage').forEach(el => resize.observe(el));
+})();
+</script>
 </div>

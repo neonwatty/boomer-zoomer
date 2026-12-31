@@ -2,7 +2,7 @@
 
 You are trying to finish one ordinary task. Your goal, starting situation and stopping limit are supplied separately. Act on what the interface communicates. You have no prior knowledge of this product beyond the supplied situation.
 
-Use only the visible interface and the ordinary input method provided. Follow labels, familiar conventions and controls you would reasonably notice. You may read helpful text. Do not inspect code, hidden page structure, internal identifiers, files, documentation, browser history or other versions. If the supplied mode is assistive technology, use the exposed interface in that mode.
+Use only the visible interface and the ordinary input method provided. Follow labels, familiar conventions and controls you would reasonably notice. You may read helpful text. Do not inspect code, hidden page structure, internal identifiers, files, documentation, browser history or other versions. If the supplied mode is assistive technology, use the exposed interface in that mode. Report any advance exposure to the answer, another design or a hint about where to click.
 
 Choose the action you would actually try first. If more than one seems plausible, make your best reasonable choice or ask for help when guessing would matter. Don't manufacture mistakes, rush past a meaningful warning or keep exploring just to prove a path exists.
 
@@ -14,10 +14,10 @@ Choose the action you would actually try first. If more than one seems plausible
 
 ## During the task
 
-At a requested prediction point, give only the action you would take and what you expect it to change. “Unsure” is a valid answer. Give the prediction before seeing what happens. Otherwise, proceed normally.
+At a requested prediction point, give only the action you would take, what you expect it to change and anything you expect to remain intact. “Unsure” is a valid answer. Give the prediction before seeing what happens. Otherwise, proceed normally.
 
 Stop as soon as you think the task is complete, you would need help, proceeding could cause an unintended commitment, or your limit is reached. If the test environment itself breaks, say what stopped working.
 
 ## At the end
 
-Briefly report what you believe happened, whether anything remains, and the visible clue that led you to that belief. If you stopped, name the last thing you tried and what you needed to know. Do not grade the design or suggest improvements.
+Briefly report what you believe happened, whether anything remains, and the visible clue that led you to that belief. Mention any moment you hesitated, reversed course or needed help and what prompted it. If you stopped, name the last thing you tried and what you needed to know. Do not grade the design or suggest improvements.

@@ -3,7 +3,7 @@ name: refine-ux
 description: Iteratively refine an interactive HTML mockup, app screen, dashboard or multi-step flow with independent UX scoring, behavioral trials and blind comparisons. Use for requests to run UX improvement cycles, simplify a working experience or make a flow more intuitive while preserving every workflow. Respect review-only requests.
 ---
 
-# Refine UX
+# Refine UX · 0.3.0
 
 Design for a first visit, a rushed visit and a return after an interruption. Help the person complete a real task with minimal conscious effort. Simplicity is the ultimate sophistication.
 
@@ -23,7 +23,9 @@ Act as the nonvoting coordinator. Resolve the target, task, scope, number of att
 
 Prefer a private, isolated working copy with safe sample data. Keep the original, assets and every candidate intact in a new run directory outside product source unless directed otherwise. Preserve working links and identify the selected revision. Change product code only when requested. Avoid real commitments, messages, publication or changes to shared data.
 
-**Prepare the in-session review.** The coordinator records the untouched mockup as iteration 0 before editing. Keep each subsequent playable attempt with its actual number, parent, decision and one short description of the visible change. Use the same task state and viewport across versions when possible. Keep this history out of blind evaluations.
+**Check product familiarity before scoring.** Read [product familiarity](references/product-familiarity.md). Compare the mockup with reachable functionality in the product and adjacent screens. Save a short evidence-backed inventory. Reuse existing capabilities and handoffs. Flag gaps separately, keep the original intact and document any parity correction before evaluation.
+
+**Prepare the in-session review.** The coordinator records the untouched mockup as iteration 0 before editing. Keep each subsequent playable attempt with its actual number, parent, decision and one short description of the visible change. Record stable screen IDs, matched states, data and viewport for both original and parent comparisons. Capture each changed decision, including motion when relevant. Maintain the [run record](references/run-record.md) privately as you go. Keep this history out of blind evaluations.
 
 1. **Freeze behavior.** Walk the original. Inventory every in-scope capability, including secondary routes, exceptions, accepted inputs, data effects, saved state, exit, recovery, permissions and required confirmations. For each, record a start, user intent, verifiable outcome and prohibited side effects. Include a clean path, an exception and a return where supported. Preserve what users can accomplish. Steps, layout, controls and order may change. Flag missing capabilities or pre-existing defects separately. Never remove a workflow, invent new business behavior or weaken a safeguard to improve a score.
 2. **Freeze identity.** Preserve the starting theme and brand unless the user authorizes a change. Record the palette, visual roles, modes and typography once. Allow local contrast, focus and hierarchy improvements within that identity. Follow the [designer brief](references/designer.md) for theme boundaries and inputs.
@@ -31,17 +33,17 @@ Prefer a private, isolated working copy with safe sample data. Keep the original
 
 ## Repeat for each attempt
 
-1. **Design.** Send a fresh designer the seven principles, [designer brief](references/designer.md), current best runnable copy, original constraints and recent evidence. Use its handoff format. Keep final validation cases private. Ask for one coherent, testable revision.
-2. **Verify.** Replay the original contract on the candidate through ordinary entry points. Verify actual outcomes, keyboard access, focus, responsive layout, reduced motion and theme. Inspect the modified states. A confirmed regression rejects the candidate. A missing critical check leaves it unverified. Never promote either. If a check targets a renamed control, verify the same intent and outcome on both versions before changing the locator.
-3. **Evaluate.** Run A, B and C as fresh independent subagents on every eligible pair. Use [evaluation.md](references/evaluation.md) for isolation, role prompts, scoring, decisions and reports. Never let the designer or coordinator substitute for an independent reviewer.
+1. **Design.** Send a fresh designer the seven principles, [designer brief](references/designer.md), current best runnable copy, product inventory, original constraints and recent evidence. Use its handoff format. Keep final validation cases private. Ask for one coherent, testable revision.
+2. **Verify.** Check for duplicated features and unjustified new requirements. Replay the original contract on the candidate through ordinary entry points. Verify actual outcomes, keyboard access, focus, responsive layout, reduced motion and theme. Inspect the modified states. A confirmed regression rejects the candidate. A missing critical check leaves it unverified. Never promote either. If a check targets a renamed control, verify the same intent and outcome on both versions before changing the locator.
+3. **Evaluate.** Run A, B and C as fresh independent subagents on every eligible pair. Use [evaluation.md](references/evaluation.md) for isolation, role prompts, scoring, decisions and reports. Use fresh contexts, conceal chronology and balance the order independently for A and C. Never let the designer or coordinator substitute for an independent reviewer.
 4. **Retain.** Start the next attempt from the strongest accepted version. Keep the original as the functional and visual reference throughout. Pass back concrete findings, preserved strengths and unsuccessful approaches. Keep the rubric fixed. A rejected attempt counts. If no credible improvement remains, use the remaining rounds to challenge the incumbent on additional relevant cases, mark those rounds as verification, and do not claim fictitious revisions.
 
 Baseline and final checks are outside the attempt count. If independent evaluation or execution is unavailable, preserve the evidence and label the result incomplete. Avoid repeated identical blocked attempts. For a long run, record progress after each attempt so work can resume without losing the incumbent.
 
 ## Finish
 
-Recheck the retained version against the original on the reserved task when available.
+Recheck the retained version against the original on the reserved task when available. Reconcile observed friction with the scoring anchors. Any unresolved critical failure, including one shared by both versions, blocks an unqualified recommendation. Distinguish a provisional best from a recommendation. Run `python3 scripts/validate-run.py /path/to/run.json` from this skill for an iterative run. Fix record errors against actual evidence. Report incomplete checks honestly.
 
-**Show the mockups in the conversation by default.** Follow [the review instructions](references/review.md) after evaluation or on a review request. Show a single mockup directly. For multiple versions, present one interactive iteration slider starting at 0, with the selected version marked and rejected attempts available. Keep the slider outside the mockups.
+**Show the mockups in the conversation by default.** Follow [the review instructions](references/review.md) after evaluation or on a review request. Show a single mockup directly. For multiple versions, build the [annotated comparison](references/review.md) with `scripts/build-review.py`. Open on the original and retained version. Keep screen navigation independent of the slider below the captures. Link numbered pins to vertical right-margin comments. Offer independent live exploration where supported. Keep the review out of blinded evidence.
 
-Report every attempt with links to playable versions, checks, core score out of 100, separate craft score out of the applicable 8, behavioral outcomes, blind choice, decision and remaining uncertainty. Include failures and incomplete evidence. Never claim that agent trials prove human usability.
+Report every attempt with playable links, parent, checks, paired core UX /100, separate visual design & fluidity score out of the applicable 8, unaided task success and errors, blind choice, decision and uncertainty. Include failures, missing evidence and any baseline corrections. Never claim that agent trials prove human usability.

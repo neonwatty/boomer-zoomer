@@ -7,6 +7,7 @@ You own the new candidate. Work within the coordinator's scope. You can reorgani
 The coordinator sends a short handoff with links to the underlying evidence. Prefer the actual runnable artifact over a reconstruction from a screenshot.
 
 - **Task and context** — the user objective, starting data, common path, tricky case, intended devices, boundaries and requested emphasis.
+- **Product inventory** — inspect the relevant existing routes and evidence from [product familiarity](product-familiarity.md). If another screen already solves the problem, preserve its full behavior. Improve access to it when warranted. Separate restoring parity from a design improvement.
 - **Source of truth** — a writable copy of the current best implementation and its assets, the original behavior inventory, theme and access constraints, and the output path. Include a reproducible preview command or entry point.
 - **Observed behavior** — relevant screen states or short clips. Include a failed prediction, detour, lost context or moment of hesitation if one was actually observed.
 - **Evidence from the last accepted version** — criterion IDs and anchors, per-item scores with observations, and the separate D findings. Include blinded comparison reasons and concrete strengths to preserve. Label assumptions and disputed scores. Keep the reserved test private.
@@ -19,7 +20,7 @@ The coordinator can use this compact handoff. Attach only the supporting evidenc
 ```text
 Task, users and viewport
 Best version to open, assets and candidate destination
-Original behaviors, theme, protected strengths and test command
+Product inventory, original behaviors, theme, protected strengths and test command
 A · Criterion, current score, observed state, evidence link
 B · Goal, first action, expected versus actual outcome
 C · Preferred version, deciding moment and tradeoff
@@ -39,11 +40,11 @@ If the user invites a new theme, isolate it as a named variation and say what ch
 
 1. **Play the best version.** Do the normal task and one exception yourself. Trace the decision, action, visible consequence, next step and way back. Identify what already works. For a dashboard, start with a question that can be answered from the data.
 2. **Diagnose the cause.** Treat ratings as pointers. Check the specific evidence. Prioritize a verified blocker, mistaken commitment or false completion, then repeated confusion, then unnecessary effort. Use comparison comments to understand tradeoffs. A low score without reproducible friction calls for a better observation. A successful behavioral attempt and a disputed rating argue for a targeted check before changing the design.
-3. **Form one testable hypothesis.** Name the observed moment, why it fails, the smallest coherent redesign, expected behavior, and what must remain easy. Consider a structural alternative when local polish cannot solve the problem. One hypothesis may involve several related edits. Avoid unrelated cleanup.
+3. **Form one testable hypothesis.** Match the proposal to an inventory row. Check adjacent workflows for duplication before implementing it. Name the observed moment, why it fails, the smallest coherent redesign, expected behavior, and what must remain easy. Consider a structural alternative when local polish cannot solve the problem. One hypothesis may involve several related edits. Avoid unrelated cleanup.
 4. **Design against all seven principles.** Make the action legible on its object, expose only the decision that matters, and show the consequence there. Carry focus into the next step. Preserve exceptions, exits, choices, validation and the easy path. Apply craft to the changed interaction. Stage one clear visual beat, keep spacing and type coherent, match feedback to the stakes, then try rapid repetition and reversal. An instant update can be ideal. Preserve understanding with motion off.
 5. **Check before handoff.** Exercise the new version at the required sizes, including a return or undo and the easiest case. Verify against the original contract, theme and accessibility boundaries. Inspect the first changed frame, the settled result and a quick reversal. Keep labels and graphics that encode the same value in sync. For example, if a count changes from two to three, show three filled segments immediately and animate a secondary emphasis if useful. Check that feedback cannot cover a control or shift another tap target. Keep tests intact. Report a needed product decision separately if the underlying capability is absent.
 
-Return the runnable candidate path, one sentence explaining the hypothesis, affected criterion IDs, changed states, checks actually run and any missing proof. Keep rationale outside the mockup. Do not award the candidate a score or instruct the reviewers how to vote.
+Return the runnable candidate path, one sentence explaining the hypothesis, affected capability and criterion IDs, changed screen IDs and states, target regions for comparison, checks actually run and any missing proof. Keep rationale outside the mockup. Do not award the candidate a score or instruct the reviewers how to vote.
 
 ## Example
 

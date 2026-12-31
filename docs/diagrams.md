@@ -75,7 +75,8 @@ Each attempt starts from the best accepted version. The original inventory remai
 
 ```mermaid
 flowchart TD
-    A[Original interactive mockup] --> B[Establish functional inventory]
+    A[Original interactive mockup] --> P[Check product and existing routes]
+    P --> B[Freeze capabilities and task evidence]
     B --> C[Independent baseline evaluation]
     C --> D[Designer generates revision]
     D --> E[Verify original functionality]
@@ -90,7 +91,12 @@ flowchart TD
     L --> M
     G --> M
     M -->|Yes| D
-    M -->|No| N[Final comparison and report]
+    M -->|No| N[Reserved comparison and validation]
+    N --> V{Critical task failures resolved?}
+    V -->|No| W[Withhold recommendation]
+    V -->|Yes| X[Report supported results]
+    W --> Y[Annotated comparison and playable links]
+    X --> Y
 ```
 
 ## Independent agents
@@ -123,7 +129,7 @@ The coordinator separates the version to edit from the evidence to consider. A r
 flowchart TD
     A[Current best mockup] --> D[Fresh designer]
     P[Seven design principles] --> D
-    F[Original functionality and theme] --> D
+    F[Product inventory and original theme] --> D
     H[Previous evaluation findings] --> D
 
     D --> R[Revised interactive mockup]

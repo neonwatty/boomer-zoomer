@@ -1,22 +1,55 @@
 # In-session review
 
-The coordinator owns presentation. Keep it separate from the designer and evaluators. Assemble it after the blind reviews, or show the available history when asked. Never use the review wrapper to grade the underlying UI.
+The coordinator builds this after blind judging. Keep the viewer, rationale and scores out of reviewer evidence. Show one playable mockup directly for a single version. If a review is requested mid-run, show available evidence and mark it incomplete.
 
-1. **Collect real versions.** Start at the untouched original, iteration 0. Include every playable attempt, even rejected ones, in chronological order. Keep the true attempt numbers if some rounds only ran checks. Note missing artifacts and verification-only rounds in the report. Mark the retained version independently of the last attempt. Never label an unscored fix a winner.
-2. **Show one at a time.** For a single version, show the mockup directly. For two or more, use a native, stepped range slider with previous and next controls. Keep the controls stationary above the preview. Update the number, decision and short change description as the user drags. Start on 0 and allow a direct jump to the retained version. Switching views never casts a vote.
-3. **Preserve interaction.** Start each version on the same safe fixture, task step and viewport. Keep separate DOM, styles, handlers and state for each. Switch visibility without remounting, so an edit survives a trip to another version and back. Do not share storage keys or submit real actions. Disclose any differences from the runnable files.
-4. **Render inline.** When available use the host's in-conversation visualization capability, such as `visualize`. Follow its output and file rules. Copy [the review fragment](../assets/review.html) into the run's display area and populate it with safe, scoped previews. Keep the original artifacts untouched. Use the host's wide mode when the target needs desktop width. Do not assume nested frames, local file loading or external services are available.
-5. **Verify in the display environment.** Drag through the stops, use arrow keys and visit the first and last version. Try the main action with a safe fixture and confirm its result. Some hosts block form submission even when the button looks active. Switch away and return to verify that changes stay local to each version. Check narrow width, focus, visual stability and the retained marker.
-6. **Keep the originals accessible.** If a live preview cannot be represented faithfully, use matching captures labeled **Still preview** for the affected versions, with links to the actual mockups. If inline display is unavailable, provide a local review page and direct links. Keep the full report outside the viewer.
+## Collect as you go
 
-## Using the fragment
+- Preserve 0, every playable attempt including rejects, actual parents, selected version and decision. Record verification rounds without inventing designs. For a rejected or held attempt that cannot be opened, explicitly use `"playable": false` and a safe `reason`. Keep it in the report. The viewer will flag the gap. Keep direct playable links in the report.
+- Give each changed screen or decision state a stable ID across versions. Include an error, interrupted state or settled result if it changed. Use the same safe data, viewport, scroll position, zoom and moment. Match equivalent user intent when a step moved. Document a removed or unmatched view explicitly. Never silently reset to another screen.
+- Capture the entire relevant region with legible surroundings. Use a tight matching crop when a desktop screen would be unreadable. Record paired silent clips at the same start and end landmarks for focus, motion or timing claims. Include settled stills and check reduced motion. A still cannot verify timing.
+- For each playable revision annotate differences against 0 **and its actual parent**. Verify each annotation against that exact pair. Keep each explanation short. Order notes from top to bottom in the new design. Give one observable before, after and why. Add a material tradeoff. For a new or removed element, outline the prior alternative or use only the side that exists. Omit speculative benefits. Use an empty array for confirmed unchanged screens. Missing evidence and no change are different.
+- Compare opens on 0 versus the selected design, or the last available alternative if 0 prevailed. The slider beneath the captures changes the revision. Screen selection stays fixed. Link pins to comments stacked vertically in the right margin. Preserve that margin on small displays by switching Before / After. Include the actual scored pair, Core UX, Visual design & fluidity, unaided completion, blind choice and decision. Keep final validation separate. Make unresolved risks visible in the warning.
 
-Replace the insertion comment with one direct child per available version. Each child holds a scoped live mockup or an explicitly labeled capture. Use a short title, a real status and the actual iteration number. Add `data-selected` only on the retained version. Hide later views initially.
+## Display fields in run.json
 
-```html
-<section data-iteration="0" data-status="Original" data-title="Quantity instructions">…</section>
-<section data-iteration="1" data-status="Accepted" data-title="Live capacity preview" data-selected hidden>…</section>
-<section data-iteration="3" data-status="Rejected" data-title="Compact controls" hidden>…</section>
+Extend the [private decision record](run-record.md). Paths are relative to its directory. Put only display-safe text in these fields. The builder does not expose the reviewer ledger, but stills, clips, text and embedded mockups may contain sensitive data. Keep outputs private.
+
+```json
+{
+  "title": "Workshop holds", "selected": 1,
+  "screens": [{"id": "hold", "title": "Hold places"}],
+  "versions": [
+    {"id": 0, "parent": null, "status": "original", "summary": "Quantity instructions",
+     "views": {"hold": {"image": "before.png", "alt": "Two places held"}}},
+    {"id": 1, "parent": 0, "status": "accepted", "summary": "Preview the total",
+     "views": {"hold": {"image": "revision.png", "alt": "With one more, three held"}},
+     "comparisons": {"0": {"hold": [
+       {"title": "New total", "left": [9,19,82,12], "right": [9,35,55,4],
+        "before": "The paragraph explains how to add places.",
+        "after": "The field previews three held.",
+        "why": "Check the total before committing."}
+     ]}},
+     "scores": {"core":[97.92,100], "visual":[8,7], "max":8,
+                "task":["1/1","1/1"], "choice":"candidate"}}
+  ]
+}
 ```
 
-Keep each preview's scripts and styles scoped to that view. For trusted self-contained examples, a separate shadow root per view can prevent duplicate IDs and CSS collisions. Use in-memory fixture state in a sandbox where storage is unavailable. Keep unsafe or network-dependent code out of the wrapper. Use the host's own preview system when it provides equivalent behavior.
+- This example works for historical display beside the two workshop images. A new scored run also needs its decision fields. Include a top-level `warning` for exceptions. The builder surfaces a withheld recommendation and its final reason automatically.
+- Use `views[screenId]` with a local `image` (PNG/JPEG/WebP), `video` (MP4/WebM), or both. Keep the image and clip framing identical. Omit a missing screen instead of substituting unrelated content.
+- `comparisons[beforeId][screenId]` is an ordered array. The before ID is a string such as `"0"` or `"1"`. Place rectangles in percentages of each side’s original capture as `[left, top, width, height]`. Add optional `tradeoff` to a note. Scores always refer to the actual parent, even when comparing against 0.
+- For Explore, prepare one standalone safe HTML file per playable version and set its `live` path. Use a separate simulation with in-memory state if the host blocks forms, storage or network access. Keep originals intact. Never embed real accounts or submission endpoints. A sandboxed iframe retains independent edits for each version while the viewer is open. If unavailable, give direct playable links and disclose differences. Never claim a screenshot is interactive.
+
+## Build and verify
+
+From the skill folder, with Python 3 and fresh output paths
+
+```sh
+python3 scripts/validate-run.py /path/to/run.json
+python3 scripts/build-review.py /path/to/run.json /path/to/review.html --live
+python3 scripts/build-review.py /path/to/run.json /path/to/inline.html --fragment
+```
+
+Use `--live` only for trusted offline simulations. Omit it for captures alone. The second build emits an inline fragment. Use the host's visualization capability where available, follow its output rules, choose wide mode and test in its sandbox. Prefer an inline comparison plus a full local Explore link when nested frames or payload size are constrained. For a historical viewer without a full record, skip decision validation and label limitations. Never treat a successful build as proof of an evaluation.
+
+Check both endpoints and keyboard navigation. Pick a secondary screen, scrub through a rejected branch, compare its successor with its true parent, toggle annotations and select a note and a pin. Verify the right margin, clip replay where applicable, small-screen switch, stationary slider and scores. In Explore, exercise a safe action, switch versions and return. Check both state isolation and persistence. Report broken evidence or unsupported controls. Supply the local viewer, individual playable links and attempt summary even when inline rendering fails.

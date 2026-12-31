@@ -17,7 +17,7 @@ Two places are already on hold. You want three in total. The original asks you t
 
 In this [workshop trial](examples/workshop/README.md) both testers chose the correct action. The blind reviewer preferred the preview. A separate check caught a brief mismatch between the capacity graphic and the count during a rapid reversal. The designer removed the fade on the affected segments.
 
-Open the [iteration slider](examples/workshop/review.html) in a browser from a local checkout. Try **Hold places** in the original, move the slider, then come back. Each version remembers its own changes while the comparison is open.
+Open the [original workshop slider](examples/workshop/review.html) in a browser from a local checkout to try the earlier Explore interaction. Try **Hold places** in the original, move the slider, then come back. Each version remembers its own changes while the comparison is open.
 
 ## Install
 
@@ -34,14 +34,14 @@ A full run needs independent subagents, a way to exercise the mockup and Python 
 
 ## How it works
 
-1. **Record the starting point.** Capture the original capabilities, theme, meaningful states and success conditions. Work on isolated copies with sample data.
+1. **Check the product first.** Compare the mockup with the [existing product and adjacent workflows](plugins/boomer-zoomer/skills/refine-ux/references/product-familiarity.md). Identify branch differences and existing features before proposing changes. Capture the original capabilities, theme, meaningful states and success conditions. Work on isolated copies with sample data.
 2. **Try a coherent change.** The [designer](plugins/boomer-zoomer/skills/refine-ux/references/designer.md) receives the best runnable version and specific evidence about where people may struggle.
 3. **Protect existing workflows.** Reject a revision that removes a supported action, changes a business rule, introduces an access barrier or changes the brand without permission.
-4. **Evaluate independently.** One reviewer scores the rubric. Two uncoached testers each get a single version. Another reviewer compares anonymous versions. The coordinator keeps the evidence and makes the decision.
+4. **Evaluate independently.** One reviewer scores the rubric. Two uncoached testers each get a single version. Another reviewer compares anonymous versions. The coordinator conceals and balances presentation order, keeps the evidence and checks for regressions on each task. A critical failure shared by both designs blocks a recommendation until verified recovery.
 5. **Start the next round from the best retained version.** Every attempt stays available, including rejected ones. A tie keeps the existing version.
-6. **Review the versions in the conversation.** The [coordinator](plugins/boomer-zoomer/skills/refine-ux/references/review.md) shows one mockup directly or a slider from iteration 0 through every playable revision. Jump to the selected version or inspect a rejected one. If a client lacks inline previews, the coordinator provides a local comparison and links.
+6. **Review the versions in the conversation.** The [coordinator](plugins/boomer-zoomer/skills/refine-ux/references/review.md) opens **Compare** on the original and the selected version. Pick a changed screen and move the slider underneath it. The screen stays put. Select a numbered pin to highlight its note in the right margin. Switch to the actual parent to follow a branch after a rejection. **Explore** keeps each playable simulation independent when embedding is supported. Local links remain available.
 
-The six core principles have 24 criteria, summarized on a 100-point scale. Four more criteria measure fluidity and delight separately, normally out of 8. Craft cannot break a tie or compensate for a lost capability. Agent trials provide hypotheses about usability. Check important decisions with real people.
+The six core principles have 24 criteria, summarized on a 100-point scale. Four more criteria measure fluidity and delight separately, normally out of 8. Visual design & fluidity cannot break a tie or compensate for a lost capability. Agent trials provide hypotheses about usability. Check important decisions with real people.
 
 ## Try it on the included example
 
@@ -61,3 +61,17 @@ python3 -m unittest discover -s tests
 ```
 
 The [sample scorecards](examples/workshop/comparison.json) illustrate how a gain in one usability criterion can coincide with a decline in craft. The helper checks the arithmetic and coverage. The [evaluation protocol](plugins/boomer-zoomer/skills/refine-ux/references/evaluation.md) explains how the coordinator verifies evidence and decides which version to keep.
+
+## Reproduce the review
+
+The [run record](plugins/boomer-zoomer/skills/refine-ux/references/run-record.md) and [viewer fields](plugins/boomer-zoomer/skills/refine-ux/references/review.md) belong in one private JSON file beside the evidence. In a normal run the coordinator handles both commands. For a manual rebuild use new output paths.
+
+```sh
+cd plugins/boomer-zoomer/skills/refine-ux
+python3 scripts/validate-run.py /path/to/run.json
+python3 scripts/build-review.py /path/to/run.json /path/to/review.html
+```
+
+The offline review includes the specified captures. Add `--live` only for trusted, self-contained simulations. Add `--fragment` for hosts that accept inline HTML. Share the output only with people allowed to see the underlying material.
+
+See the [calibration checks](evals/calibration.md) and [v0.3 experiment plan](docs/experiments.md) for how we test the system itself.

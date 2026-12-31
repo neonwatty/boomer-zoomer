@@ -1,6 +1,6 @@
 # Refine UX · Scoring anchors
 
-**Version 1.0 · A reviewer reference.** Use the six core dimensions for usability. Report the seventh separately. Designers may consult the anchors when interpreting earlier observations. Behavioral and comparative reviewers do not receive this file.
+**Version 1.0 · A reviewer reference.** Use the six core dimensions for usability. Report the seventh separately as **Visual design & fluidity**. Designers may consult the anchors when interpreting earlier observations. Behavioral and comparative reviewers do not receive this file.
 
 Evaluate one named task in a particular context. A successful dashboard task might end with a correct answer and no clicks. A successful workflow might require multiple deliberate decisions. Judge whether the design serves that task.
 
@@ -111,15 +111,19 @@ Use N/A for D1 or D4 only when the task genuinely has no relevant transition or 
 
 ## Scoring and evidence
 
-1. Before generation, assign each applicable criterion a specific test moment and evidence source. Use additional checks for critical states. If several checks are preassigned to a criterion, use the lowest supported score and retain the individual results. Do not expand one version's test set after seeing the result.
+1. Before generation, assign each applicable criterion a specific test moment and evidence source. Cover each consequential choice, including recovery and return. If several checks are preassigned to a criterion, retain them all and use the lowest supported score. Missing required evidence means **?**. Freeze checks across versions.
 2. Record the criterion, task, state, observation, score and evidence location. Give a defect one primary home. Lower a second score only for an independently observable failure that could persist after fixing the first. If two tests cannot isolate a shared cause, record the secondary effect as a note.
 3. For S, C, F, K, U and T, divide earned points by twice the applicable criterion count within each principle. Average the applicable fractions equally and multiply by 100. Round only for display. With all 24 core checks applicable the raw denominator is 48. D1–D4 have a separate subtotal, normally out of 8. Never add D to the core, use it to break ties or substitute it for evidence of usability.
 4. Show the six subtotals, separate D subtotal, coverage and exclusions. Compare only identical applicability. An unresolved **?** in the core blocks score-based promotion. A **?** in D makes only D incomplete. If every check in a dimension is inapplicable, show N/A.
 5. The composite is a summary of ordinal judgments. Keep the evidence and changes by criterion visible. Never compensate for a functional or critical accessibility regression with a higher score.
 
+**Check for contradictions before submitting.** For every meaningful friction you report, cite its primary criterion and test moment. Apply the anchor, explain the direct evidence for retaining full credit, or flag a gap in the planned checks or rubric. Keep gaps visible even with a perfect score. Do not silently add checks or change anchors during a run.
+
 Return one flat JSON object per version with all 28 IDs as keys (S1–S4, C1–C4, F1–F4, K1–K4, U1–U4, T1–T4, D1–D4). Use integer 0, 1, 2 or the exact strings "?" and "N/A". Keep the evidence for each ID separately. Never change applicability to fit the observed design.
 
 ### Worked boundary examples
+
+A button labeled “Continue” could open a draft or send it. If the uncertainty concerns when the draft becomes binding, evaluate U1 at that choice. If the commitment is clear but the recipient is ambiguous, use F1. A visible, actionable button can still earn full S1. If the choice fell outside the planned checks, record the gap.
 
 If two reviewers disagree about whether a global setting clearly applies to a named table, acknowledge the F3 disagreement. Have uncoached testers identify the policy for a specific guest. Check a state with the global control offscreen when relevant. Do not require a badge on every row merely to settle the score.
 

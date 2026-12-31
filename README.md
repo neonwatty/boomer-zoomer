@@ -82,7 +82,7 @@ For historical records without task contracts, omit `--require-trials`. Recovery
 
 The offline review includes the specified captures. Add `--live` only for trusted, self-contained simulations. Add `--fragment` for hosts that accept inline HTML. Share the output only with people allowed to see the underlying material.
 
-See the [calibration checks](evals/calibration.md), [v0.3.0 baseline](evals/baseline-v0.3.0.md) and [experiment plan](docs/experiments.md) for how we test the system itself.
+See the [matched 0.3 and 0.4 results](evals/comparison-v0.4.0.md), [calibration checks](evals/calibration.md), [v0.3.0 baseline](evals/baseline-v0.3.0.md) and [experiment plan](docs/experiments.md) for how we test the system itself.
 
 ## Contributing
 

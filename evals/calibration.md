@@ -1,6 +1,14 @@
 # Checking the evaluators
 
-Use [the evaluation protocol](../plugins/boomer-zoomer/skills/refine-ux/references/evaluation.md) with disposable local copies of a small interactive flow. Keep this answer key private. Freeze task, fixture, viewport, action budget, applicable checks and side effects before dispatch. Give each fresh reviewer only their normal packet. Keep these controls outside real attempts and product scores.
+Use [the evaluation protocol](../plugins/boomer-zoomer/skills/refine-ux/references/evaluation.md) with disposable local copies of a small interactive flow. Keep these controls and expected outcomes out of reviewer packets. Freeze task, fixture, viewport, action budget, applicable checks and side effects before dispatch. Give each fresh reviewer only their normal packet. Keep these controls outside real attempts and product scores.
+
+## Keep calibration small and independent
+
+Start with one short fictional workflow and one change at a time. Write down the prediction, observable outcome and failure condition before trying a fix. Use the control table below for development. Put reproducible rules, such as withholding a recommendation after an unresolved critical failure, in the existing unit tests.
+
+Reserve a different workflow outside the public repository. Keep it and its expected results away from the designer, evaluators and anyone tuning the rules. Freeze the candidate before opening that case. Run the previous release and candidate under matched conditions with fresh reviewers. Check the real end state, including retained data and recovery. A higher score or a familiar label alone cannot demonstrate improvement.
+
+Report development and unseen outcomes separately, with counts, failures and disagreements. If a result informs a change, keep that case as a regression test and replace it with a fresh holdout before claiming improvement. Avoid pass-rate targets on a handful of trials. Add another fixture only when it tests a distinct failure.
 
 ## Before a batch or after changing the protocol
 

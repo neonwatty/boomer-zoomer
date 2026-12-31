@@ -80,7 +80,7 @@ class ReviewTests(unittest.TestCase):
         self.run.update(recommendation="withheld", final={"result": "shared", "reason": "Recovery failed."})
         self.run["screens"].append({"id": "back", "title": "Return"})
         self.candidate["scores"]["visual"][0] = None
-        body, data = self.build()
+        _, data = self.build()
         self.assertIn("Recovery failed.", data["warning"])
         self.assertNotIn("back", data["versions"][1]["views"])
         self.assertIsNone(data["versions"][1]["scores"]["visual"][0])

@@ -43,6 +43,12 @@ A full run needs independent subagents, a way to exercise the mockup and Python 
 
 The six core principles have 24 criteria, summarized on a 100-point scale. Four more criteria measure fluidity and delight separately, normally out of 8. Visual design & fluidity cannot break a tie or compensate for a lost capability. Agent trials provide hypotheses about usability. Check important decisions with real people.
 
+### Evidence and behavior in 0.4
+
+Freeze a [short task contract](plugins/boomer-zoomer/skills/refine-ux/references/trials.md) for each matched goal. Track unaided completion, first action, prediction, excess actions and recovery separately. Flag false completion and unintended effects. The designer gets the highest-priority observation and the capability to protect.
+
+Use the [minimum evidence for each criterion](plugins/boomer-zoomer/skills/refine-ux/references/evidence.md). Keep unknowns visible. For every critical failure shared by both sides or recorded against the selected version, a recommendation needs a fresh trial on the selected version and [a matching receipt](plugins/boomer-zoomer/skills/refine-ux/references/run-record.md#recovery-verification). The coordinator verifies the underlying evidence.
+
 ## Try it on the included example
 
 Clone the repository and open it in Codex. Try a small run first.
@@ -68,13 +74,15 @@ The [run record](plugins/boomer-zoomer/skills/refine-ux/references/run-record.md
 
 ```sh
 cd plugins/boomer-zoomer/skills/refine-ux
-python3 scripts/validate-run.py /path/to/run.json
+python3 scripts/validate-run.py --require-trials /path/to/run.json
 python3 scripts/build-review.py /path/to/run.json /path/to/review.html
 ```
 
+For historical records without task contracts, omit `--require-trials`. Recovery checks still apply.
+
 The offline review includes the specified captures. Add `--live` only for trusted, self-contained simulations. Add `--fragment` for hosts that accept inline HTML. Share the output only with people allowed to see the underlying material.
 
-See the [calibration checks](evals/calibration.md), [v0.3.0 baseline](evals/baseline-v0.3.0.md) and [experiment plan](docs/experiments.md) for how we test the system itself.
+See the [matched 0.3 and 0.4 results](evals/comparison-v0.4.0.md), [calibration checks](evals/calibration.md), [v0.3.0 baseline](evals/baseline-v0.3.0.md) and [experiment plan](docs/experiments.md) for how we test the system itself.
 
 ## Contributing
 

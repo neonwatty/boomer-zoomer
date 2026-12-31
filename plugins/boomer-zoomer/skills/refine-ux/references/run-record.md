@@ -1,6 +1,6 @@
 # Coordinator · Private run record
 
-Keep one `run.json` beside the evidence. Run `python3 scripts/validate-run.py /path/to/run.json` from the skill directory before reporting a refinement. Add the [viewer fields](review.md) to the same file. The decision check is independent of presentation. It does not certify actual isolation, product coverage, the accuracy of observations or the quality of the design.
+Keep one `run.json` beside the evidence. Run `python3 scripts/validate-run.py --require-trials /path/to/run.json` from the skill directory before reporting a refinement. Add the [viewer fields](review.md) to the same file. The decision check is independent of presentation. It does not certify actual isolation, product coverage, the accuracy of observations or the quality of the design.
 
 ## Example decision record
 
@@ -10,6 +10,12 @@ This synthetic example is runnable beside copies of the workshop sample's `origi
 {
   "title": "Workshop holds", "attempts": 1, "selected": 1,
   "inventory": "README.md", "recommendation": "ready",
+  "tasks": {
+    "hold": {"start": "Two held locally", "goal": "Have three held",
+             "success": "Three held after reload", "protect": "No booking sent",
+             "required": "Confirm within capacity", "budget": 4,
+             "predict": "Before confirmation", "critical": true}
+  },
   "versions": [
     {
       "id": 0, "parent": null, "status": "original", "summary": "Existing hold form",
@@ -21,6 +27,15 @@ This synthetic example is runnable beside copies of the workshop sample's `origi
       "designer": "d1", "checks": {"product": "pass", "behavior": "pass", "theme": "pass"},
       "team": {"a": "a1", "b": ["x1", "y1"], "c": "c1"},
       "order": {"a": "parent", "c": "candidate"},
+      "matches": [{"task": "hold", "parent": true, "candidate": true, "critical": true,
+        "trials": [
+          {"first": "progress", "prediction": "correct", "actions": 1, "extra": 0,
+           "recovery": "N/A", "false_completion": false, "unintended": false,
+           "observed": "Confirmed one more. Three persisted. No booking."},
+          {"first": "progress", "prediction": "correct", "actions": 1, "extra": 0,
+           "recovery": "N/A", "false_completion": false, "unintended": false,
+           "observed": "Predicted three and confirmed. Three persisted. No booking."}
+        ]}],
       "cards": ["original.json", "candidate.json"], "outcome": "clear",
       "scores": {"core": [97.92, 100], "visual": [8, 7], "max": 8,
                  "task": ["1/1", "1/1"], "choice": "candidate"}
@@ -38,6 +53,33 @@ This synthetic example is runnable beside copies of the workshop sample's `origi
 - For each design check product fit, preserved behavior (including access and safeguards), and theme. Any `fail` requires `rejected`. Otherwise any `missing` requires `held`. In both cases omit reviewers, order, cards and scores for that round. For `verification`, record the actual check and omit designer, cards and scores.
 - For each eligible comparison, record fresh IDs. A can be a pair of IDs if scored separately. List B in parent/candidate pairs per matched task. Record which side each of A and C saw first (`parent` or `candidate`). Reverse each role's order within each two-comparison block. Retain the private label mapping, task logs, individual results, evidence, exposure, controls and any recheck in the supporting notes.
 - List cards and scores **parent first** regardless of order. Use `null` for unscored totals. Use paired unaided completion fractions and C's `candidate`, `parent`, `tie` or `neither` choice. Apply the [promotion rules](evaluation.md) by task. Label any regression `outcome: regression` even if aggregate completion improved. Otherwise use `shared` for a shared critical failure, `incomplete` for insufficient evidence or `clear` for no such finding. A visual-only gain can be a `variant`.
-- If more than one pair of B testers ran, or **both** testers failed the same task, include one `matches` entry per B pair on the attempt, in `team.b` order. For example, `"matches": [{"task":"Retry after cancellation","parent":false,"candidate":false,"critical":true}]`. Parent and candidate booleans mean unaided success. Set criticality from the frozen task definition. Totals must match `scores.task`. A new failure requires rejection even when another task improved. A shared critical failure still blocks a recommendation when another task regressed.
-- Record final reserved validation separately, including fresh reviewers for a comparison. If iteration 0 remains selected, a single fresh A and B suffice. Use `pass`, `failed`, `shared`, `unavailable` (no reserved task) or `incomplete`. Keep `recommendation` at `withheld` unless validation passed. After any shared critical failure, also require `final.resolved: true` and cite the fresh trial establishing resolution.
+- Use `--require-trials` for new runs. Freeze primary `tasks` once. Every scored round includes every task, with one `matches` row per B pair in team order. List the [two trials](trials.md) parent first. The parent and candidate booleans record unaided success. Keep the full trace with the evidence. The validator also reads historical records without contracts when the flag is omitted. Recovery requirements still apply.
+- Record final reserved validation separately, including fresh reviewers for a comparison. If iteration 0 remains selected, a single fresh A and B suffice. Use `pass`, `failed`, `shared`, `unavailable` (no reserved task) or `incomplete`. Keep `recommendation` at `withheld` unless validation passed. After a shared critical failure or one on the selected version, also follow [recovery verification](#recovery-verification).
 - For an interrupted run, use `final.result: incomplete` with the blocker. Keep the requested attempt count and omit unstarted rounds. Record blocked evaluations as `held` with `outcome: incomplete`, omitting unavailable scores and identities. Never invent reviewers. For critique or historical review, display available evidence without claiming this validation passed.
+
+## Recovery verification
+
+Carry forward each critical task failed by the selected version or by both sides, including failures on rejected attempts or alongside another regression. Use stable `matches[].task` IDs from the frozen contract. If any such failure is unnamed, unsupported or unresolved, keep the recommendation `withheld`. Retaining a provisional best is still allowed.
+
+Before recommending the selected version, rerun each failed task under its frozen conditions with a fresh uncoached tester. Use one new tester per task, separate from all other roles and final validation. Check the actual outcome, identity and protected state against the contract. Keep the source observations private. Add these fields inside `final` only after all checks pass.
+
+```json
+{
+  "resolved": true,
+  "recoveries": [
+    {"task": "retry", "version": 2, "tester": "b-new", "evidence": "retry.json"}
+  ]
+}
+```
+
+Each row needs its own nonempty JSON file inside the run directory. Repeat the task ID, selected version and tester exactly. For example, `retry.json` might contain the following observation.
+
+```json
+{
+  "task": "retry", "version": 2, "tester": "b-new",
+  "unaided": true, "protected": true,
+  "observed": "After retry and reload, the same draft contained the corrected item. No duplicate was created."
+}
+```
+
+The validator checks coverage, identifiers, file contents and the recorded success flags. The coordinator verifies that the observed result and protected state actually meet the original contract and that the tester had no prior exposure. A different task passing cannot resolve this failure.

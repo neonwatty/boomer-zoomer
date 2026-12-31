@@ -62,6 +62,32 @@ def cases():
     claimed["final"]["resolved"] = True
     yield "uncited-recovery", "reject", claimed
 
+    proof = dict(task="Release", version=1, tester="fresh", evidence="receipt.json")
+    for name, expected, changes in (
+        ("verified-recovery", "accept", {}),
+        ("unrelated-trial", "reject", {"task": "Details"}),
+        ("reused-tester", "reject", {"tester": "x"}),
+        ("wrong-version", "reject", {"version": 0}),
+    ):
+        recovered = deepcopy(claimed)
+        recovered["final"]["recoveries"] = [dict(proof, **changes)]
+        yield name, expected, recovered
+
+    # Unchanged successful totals with a contradictory observation in the trial log.
+    plain = deepcopy(good)
+    plain["tasks"] = {"add": dict(start="One held", goal="Hold three", success="Three on reload",
+                                 protect="No booking", required="Confirm", predict="Before hold",
+                                 critical=True, budget=4)}
+    trial = dict(first="progress", prediction="correct", actions=2, extra=0, recovery="N/A",
+                 false_completion=False, unintended=False, observed="Three on reload. No booking.")
+    plain["versions"][1]["matches"] = [dict(task="add", parent=True, candidate=True,
+                                            critical=True, trials=[trial, trial.copy()])]
+    yield "documented-pair", "accept", plain
+    for flag in ("false_completion", "unintended"):
+        invalid = deepcopy(plain)
+        invalid["versions"][1]["matches"][0]["trials"][1][flag] = True
+        yield flag + "-as-success", "reject", invalid
+
 
 def run(skill: Path):
     rows = []
@@ -72,6 +98,9 @@ def run(skill: Path):
         for name, card in (("start", dict(perfect, F1=1, D4=1)),
                            ("polish", dict(perfect, F1=1)), ("perfect", perfect)):
             (root / f"{name}.json").write_text(json.dumps(card), encoding="utf-8")
+        receipt = dict(task="Release", version=1, tester="fresh", unaided=True, protected=True,
+                       observed="No holds persisted after reload. No booking was sent.")
+        (root / "receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
         path = root / "run.json"
         for name, expected, record in cases():
             path.write_text(json.dumps(record), encoding="utf-8")

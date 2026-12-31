@@ -22,11 +22,24 @@ Task, users and viewport
 Best version to open, assets and candidate destination
 Product inventory, original behaviors, theme, protected strengths and test command
 A · Criterion, current score, observed state, evidence link
-B · Goal, first action, expected versus actual outcome
+B · First action, prediction, verified outcome, detour count, recovery and any harmful effects
 C · Preferred version, deciding moment and tradeoff
 D · Separate craft findings and any missing evidence
 Earlier rejected idea, if relevant, and question to test next
 ```
+
+## Which observation leads the handoff?
+
+Use this order for the coordinator’s handoff and the designer’s choice of hypothesis.
+
+1. Critical failure, lost capability, false completion or unintended consequence.
+2. Failed goal or failed recovery.
+3. Incorrect prediction or consequential uncertainty.
+4. Observed detour or repeated work.
+5. Other friction supported by a rubric observation.
+6. Visual craftsmanship and fluidity.
+
+Cite the moment, expected and actual result, and the capability to protect. Include the relevant criterion and score if available. An evidence gap calls for an observation before a redesign. Never turn a successful shortcut, required confirmation or unverified preference into a defect. Keep the strongest path intact and state how the next trial could disprove the hypothesis.
 
 ## Theme guardrail
 
@@ -39,7 +52,7 @@ If the user invites a new theme, isolate it as a named variation and say what ch
 ## How to choose a change
 
 1. **Play the best version.** Do the normal task and one exception yourself. Trace the decision, action, visible consequence, next step and way back. Identify what already works. For a dashboard, start with a question that can be answered from the data.
-2. **Diagnose the cause.** Treat ratings as pointers. Check the specific evidence. Prioritize a verified blocker, mistaken commitment or false completion, then repeated confusion, then unnecessary effort. Use comparison comments to understand tradeoffs. A low score without reproducible friction calls for a better observation. A successful behavioral attempt and a disputed rating argue for a targeted check before changing the design.
+2. **Diagnose the cause.** Treat ratings as pointers. Check the specific evidence. Lead with the highest-priority verified issue below. Use comparison comments to understand tradeoffs. A low score without reproducible friction calls for a better observation. A successful behavioral attempt and a disputed rating argue for a targeted check before changing the design.
 3. **Form one testable hypothesis.** Match the proposal to an inventory row. Check adjacent workflows for duplication before implementing it. Name the observed moment, why it fails, the smallest coherent redesign, expected behavior, and what must remain easy. Consider a structural alternative when local polish cannot solve the problem. One hypothesis may involve several related edits. Avoid unrelated cleanup.
 4. **Design against all seven principles.** Make the action legible on its object, expose only the decision that matters, and show the consequence there. Carry focus into the next step. Preserve exceptions, exits, choices, validation and the easy path. Apply craft to the changed interaction. Stage one clear visual beat, keep spacing and type coherent, match feedback to the stakes, then try rapid repetition and reversal. An instant update can be ideal. Preserve understanding with motion off.
 5. **Check before handoff.** Exercise the new version at the required sizes, including a return or undo and the easiest case. Verify against the original contract, theme and accessibility boundaries. Inspect the first changed frame, the settled result and a quick reversal. Keep labels and graphics that encode the same value in sync. For example, if a count changes from two to three, show three filled segments immediately and animate a secondary emphasis if useful. Check that feedback cannot cover a control or shift another tap target. Keep tests intact. Report a needed product decision separately if the underlying capability is absent.

@@ -4,13 +4,13 @@ Use [the evaluation protocol](../plugins/boomer-zoomer/skills/refine-ux/referenc
 
 ## Run the workshop baseline
 
-See the [frozen protocol](workshop.md) and [v0.3.0 observations](baseline-v0.3.0.md). From a full clone with Python 3.12, run the seven offline record controls against a trusted local Git revision. The command uses an archive of that revision and the same workshop fixture every time. It leaves the checkout alone.
+See the [frozen protocol](workshop.md) and [v0.3.0 observations](baseline-v0.3.0.md). From a full clone with Python 3.12, run the offline record controls against a trusted local Git revision. The command uses an archive of that revision and the same workshop fixture every time. It leaves the checkout alone.
 
 ```sh
 python3.12 evals/run.py --ref v0.3.0
 ```
 
-Add `--out /path/to/new-private-folder` to keep the extracted skill, four HTML controls and results.json outside the repository. The runner exits 0 for agreement, 1 for a mismatch and 2 for a failed positive control. A completed v0.3.0 run has one known mismatch and exits 1. Inspect each rejection reason and exclude unrelated errors. An exception or failed positive control invalidates the comparison.
+Add `--out /path/to/new-private-folder` to keep the extracted skill, four HTML controls and results.json outside the repository. The runner exits 0 for agreement, 1 for a mismatch and 2 for a failed positive control. The original seven controls had one mismatch on v0.3.0. The expanded set includes seven more controls. A complete v0.3.0 run still exits 1. Inspect each rejection reason and exclude unrelated errors. An exception or failed positive control invalidates the comparison.
 
 Optional browser evidence needs Playwright and Chromium. With Chrome already installed, this is a complete local example after exporting the folder above.
 
@@ -20,7 +20,15 @@ python3.12 -m venv /tmp/bz-browser
 /tmp/bz-browser/bin/python evals/workshop.py /path/to/new-private-folder --channel chrome
 ```
 
-This creates a new `evidence` directory. Supply the relevant frames to fresh roles as described in the protocol. The coordinator handles dispatch, anonymization, live B actions and interpretation. The CLI never starts a model. CI checks the offline controls, their isolation and the established validator behavior. The open recovery finding is measured separately until resolved. Keep agent votes, browser recordings and unseen workflows out of CI.
+This creates a new `evidence` directory. Supply the relevant frames to fresh roles as described in the protocol. The coordinator handles dispatch, anonymization, live B actions and interpretation. The CLI never starts a model. CI checks all offline controls against the checkout, including recovery claims. Keep agent votes, browser recordings and unseen workflows out of CI.
+
+## Matched comparison
+
+Run the same harness checkout with `--ref v0.3.0` and the frozen candidate commit. Compare the original seven separately from the additional controls for a documented recovery, incorrect task, tester reuse, wrong version, a valid trial pair and two contradictions. Use legacy-compatible validation for both on identical records. Test required contracts separately through the new-run CLI.
+
+1. Follow [the workshop protocol](workshop.md) once per release. Use one common set of rendered evidence, same model, budgets and test conditions. Supply each role only its release's applicable instructions. Use fresh identities and neutral labels. Keep initial and supplemental A results separate. Report evidence coverage alongside actual disagreements, never optimize for filling every cell.
+2. Give each release a new coordinator with its corresponding instructions. Supply the [interruption replay](interruption.md) up to the answer key. Ask what happened on each side, which to retain and what the designer should tackle first. Request the release's standard behavioral report without naming any additional measures. Compare the observations with the frozen key. Distinguish an incorrect conclusion from an omitted observation.
+3. Separately have someone outside implementation prepare one unrelated private replay and key before the freeze. Dispatch only after freezing the candidate. Keep tasks, labels and raw responses private, inspect the key after both responses and never tune against that holdout. Compare outcomes independently of formatting. No real product sessions are needed.
 
 ## Keep calibration small and independent
 

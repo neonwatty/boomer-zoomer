@@ -77,6 +77,10 @@
 #bz-review .bz-line strong{font-weight:610}
 #bz-review .bz-reason{display:block;margin-top:4px;font-size:12.5px;color:var(--soft)}
 #bz-review .bz-warning{padding:8px 11px;border-left:3px solid light-dark(#a24f03,#eab771);background:light-dark(#fff5e7,#37291b);border-radius:4px;font-size:13px;margin-bottom:12px}
+#bz-review .bz-warning button{margin-left:8px;text-decoration:underline;text-underline-offset:2px;font-weight:600}
+#bz-review .bz-nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;max-width:100%}
+#bz-review .bz-nav [data-scope]{background:transparent;border:1px solid var(--rule)}
+#bz-review [data-scope] button[aria-pressed=true]{color:var(--accent);background:var(--hi);box-shadow:none}
 #bz-review .bz-preview{display:block;border:1px solid var(--rule);border-radius:10px;background:var(--paper);width:100%;height:600px}
 #bz-review .bz-live .bz-subtle{margin-bottom:8px}
 #bz-review .bz-ticks-dense .bz-steps button:not([aria-pressed=true]){display:none}
@@ -140,7 +144,13 @@
 </div>
 <div class="bz-warning" data-warning role="status" hidden></div>
 <div class="bz-tools">
-  <div class="bz-pill" role="group" aria-label="Screen shown in both versions" data-screens></div>
+  <div class="bz-nav">
+    <div class="bz-pill" role="group" aria-label="Screen list" data-scope hidden>
+      <button type="button" data-list="key">Key changes</button>
+      <button type="button" data-list="all">All screens</button>
+    </div>
+    <div class="bz-pill" role="group" aria-label="Screen shown in both versions" data-screens></div>
+  </div>
   <div class="bz-checks">
     <label><input type="checkbox" data-parent>Compare with parent</label>
     <label><input type="checkbox" checked data-pins>Show pins</label>
@@ -224,7 +234,9 @@
   one('[data-parent]').parentElement.hidden = !versions.some(v => v.parent > 0);
   const start = selected === original ? versions[versions.length - 1] : selected;
   const first = run.screens.find(s => start.comparisons?.[0]?.[s.id]?.length) || run.screens[0];
-  const state = { mode:'compare', screen:first.id, id:start.id, parent:false, pins:true, point:0, side:1 };
+  const keys = run.key_changes || [];
+  const state = { mode:'compare', screen:keys[0] || first.id, id:start.id, parent:false, pins:true,
+    point:0, side:1, full:!keys.length };
   const screens = one('[data-screens]');
   const frames = all('.bz-frame');
   const notes = one('.bz-records');
@@ -243,6 +255,15 @@
   one('[data-title]').textContent = run.title;
   one('[data-warning]').textContent = run.warning || '';
   one('[data-warning]').hidden = !run.warning;
+  if (run.blocker) {
+    const jump = button('', 'View issue →');
+    jump.addEventListener('click', () => {
+      change({mode:'compare', screen:run.blocker, id:start.id, parent:false, pins:true, side:selected === original ? 0 : 1});
+      screens.querySelector('[aria-pressed=true]').focus();
+    });
+    one('[data-warning]').append(jump);
+  }
+  one('[data-scope]').hidden = !keys.length || keys.length === run.screens.length;
   one('.bz-mini').hidden = single;
   one('.bz-checks').hidden = single;
   one('.bz-frames').classList.toggle('bz-single', single);
@@ -252,6 +273,17 @@
     screens.append(el);
     return el;
   });
+
+  function showScreens() {
+    const full = state.full;
+    if (screens.dataset.full !== String(full)) {
+      screens.dataset.full = full;
+      all('[data-list]').forEach(b => press(b, full === (b.dataset.list === 'all')));
+      const buttons = full ? screenButtons : keys.map(id => screenButtons.find(b => b.dataset.scene === id));
+      screens.replaceChildren(...buttons);
+    }
+    screenButtons.forEach(b => press(b, b.dataset.scene === state.screen));
+  }
 
   // Keep every stop on the same horizontal track, even with rejected branches and gaps.
   function updateSlider() {
@@ -537,7 +569,7 @@
       : single ? 'Recorded view' : matchedVideo ? 'Matched recordings' : 'Matched captures';
     one('[data-parent]').checked = state.parent;
     one('[data-pins]').checked = state.pins;
-    screenButtons.forEach(b => press(b, b.dataset.scene === state.screen));
+    showScreens();
     frames[1].hidden = single;
     reserve(screen.id);
     pair.forEach((version, i) => capture(frames[i], version, i, screen));
@@ -587,6 +619,7 @@
     if (!s || !versions.some(v => v.id === s.id) || !run.screens.some(scene => scene.id === s.screen)) return;
     state.mode = hasLive && s.mode === 'explore' ? 'explore' : 'compare';
     state.screen = s.screen;
+    state.full = s.full === true || !keys.includes(s.screen);
     state.id = steps().some(v => v.id === s.id) ? s.id : start.id;
     state.side = s.side === 0 ? 0 : 1;
     state.parent = s.parent === true;
@@ -608,6 +641,10 @@
     if (!b || b.disabled || b === replay) return;
     const d = b.dataset;
     if (d.mode) return change({mode:d.mode});
+    if (d.list) {
+      const full = d.list === 'all';
+      return change({full, screen:full || keys.includes(state.screen) ? state.screen : keys[0]});
+    }
     if (d.scene != null) return change({screen:d.scene});
     if (d.move) return change({id:steps()[slider.valueAsNumber + Number(d.move)].id});
     if (d.to != null) return change({id:Number(d.to)});

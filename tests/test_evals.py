@@ -45,3 +45,11 @@ class EvalTests(unittest.TestCase):
     def test_missing_validator_is_never_counted_as_a_rejection(self):
         with TemporaryDirectory() as folder, self.assertRaises(RuntimeError):
             gates.run(Path(folder))
+
+    def test_tied_decisions(self):
+        rows = {r["id"]: r for r in gates.run(SKILL, ties=True)}
+        self.assertEqual(rows["verified-tie"]["observed"], "accept")
+        for key, reason in (("cosmetic-tie", "same check"), ("disabled-route", "status rejected"),
+                            ("unverified-tie", "core gain")):
+            self.assertEqual(rows[key]["observed"], "reject")
+            self.assertIn(reason, rows[key]["detail"])

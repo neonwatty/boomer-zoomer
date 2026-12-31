@@ -41,7 +41,7 @@ Word count, clicks and animation volume are diagnostic clues. Optimizing them di
 
 The coordinator keeps the original functional inventory and visual identity fixed across all rounds. A fresh designer receives the strongest retained mockup, task, constraints, observations, previous tradeoffs and failed approaches. It tests one coherent hypothesis at a time. Reordering steps, changing emphasis and improving contrast are fair game. Rebranding requires an explicit request.
 
-An independent reviewer scores the criteria. Separate testers try the same task from clean starting states. A blind reviewer compares the two experiences. In version 1 a candidate must preserve existing capabilities, improve a core criterion without a confirmed core decline, avoid behavioral regressions and win the comparison. Keep earlier versions so a failed revision never becomes the starting point by accident.
+An independent reviewer scores the criteria. Separate testers try the same task from clean starting states. A blind reviewer compares the two experiences. A candidate must preserve capabilities, avoid core declines and behavioral regressions, and win the comparison. Normally a core criterion must improve. With exact ties, a fresh verifier can establish that a consequential defect was resolved under matched inputs while the intended action still works. Keep earlier versions so a failed revision never becomes the starting point by accident.
 
 The strict rule can stall a useful tradeoff. Preserve the evidence for review. A still image cannot establish timing, and missing evidence differs from a check that genuinely does not apply. Even fresh agents can share model biases. No agent score establishes human comprehension or delight.
 

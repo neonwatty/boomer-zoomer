@@ -2,6 +2,8 @@
 
 A and the coordinator use this guide alongside the [unchanged anchors](rubric.md). Before dispatch, freeze applicable criteria, supported scope, test moments, viewport, motion settings and any timing budget. Reuse a short sequence across rows. Give A the relevant product constraints and anonymized observations, never the expected rating.
 
+**Pin the intent before scoring.** Each applicable criterion inherits the task’s start, goal and protected state. Write just the exceptions beside the checks. For example, “U3 · from three active filters, remove the date filter and keep the other two” differs from clearing all filters. Freeze the supported outcome, leaving controls and steps open. Send the same wording to each A. Capture the full path, including any work needed to restore what must remain. If the packet shows only a different operation, mark `?` and request the missing observation.
+
 Score a directly observed failure even if later steps are blocked. Otherwise use `?` where required proof is missing and name the missing observation. Use `N/A` only for behavior outside the frozen task. Never demand an invented feature, impossible input length or unsupported partial operation. A requirement to confirm a consequential action can be essential.
 
 | ID | Minimum observation |
@@ -21,11 +23,11 @@ Score a directly observed failure even if later steps are blocked. Otherwise use
 | K1 | Next target's position and reachability across the change |
 | K2 | Track the same object across the change, including reduced motion |
 | K3 | Visible next step or completion and focus trace through the handoff for keyboard flows |
-| K4 | Interrupted state, resumed view and verified progress |
+| K4 | Compare the paused state to the first resumed view. Can the user identify scope, saved progress and remaining work before acting? |
 | U1 | Last editable or proposed state, commitment point and resulting effect |
 | U2 | Exercise the supported choice or exception and verify protected scope |
-| U3 | Actual supported correction or exit from a valid state, including effort and result |
-| U4 | Trigger an error, retry or exit, then verify prior work and side effects |
+| U3 | Follow the frozen correction or safe exit from a valid state through its verified result. Cite the target and effort |
+| U4 | Show an actual error or invalid input, including one visible at entry. Retry or exit and verify prior work and side effects |
 | T1 | Action trace of the nontrivial route against necessary decisions and safeguards |
 | T2 | Separate ordinary path with suitable defaults |
 | T3 | Prior input or work and its actual reuse or repetition |

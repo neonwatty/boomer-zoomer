@@ -11,7 +11,7 @@ This synthetic example is runnable beside copies of the workshop sample's `origi
   "title": "Workshop holds", "attempts": 1, "selected": 1,
   "inventory": "README.md", "recommendation": "ready",
   "tasks": {
-    "hold": {"start": "Two held locally", "goal": "Have three held",
+    "hold": {"entry": "ordinary", "start": "Two held locally", "goal": "Have three held",
              "success": "Three held after reload", "protect": "No booking sent",
              "required": "Confirm within capacity", "budget": 4,
              "predict": "Before confirmation", "critical": true}
@@ -53,9 +53,9 @@ This synthetic example is runnable beside copies of the workshop sample's `origi
 - For each design check product fit, preserved behavior (including access and safeguards), and theme. Any `fail` requires `rejected`. Otherwise any `missing` requires `held`. In both cases omit reviewers, order, cards and scores for that round. For `verification`, record the actual check and omit designer, cards and scores.
 - For each eligible comparison, record fresh IDs. A can be a pair of IDs if scored separately. List B in parent/candidate pairs per matched task. Record which side each of A and C saw first (`parent` or `candidate`). Reverse each role's order within each two-comparison block. Retain the private label mapping, task logs, individual results, evidence, exposure, controls and any recheck in the supporting notes.
 - List cards and scores **parent first** regardless of order. Use `null` for unscored totals. Use paired unaided completion fractions and C's `candidate`, `parent`, `tie` or `neither` choice. Apply the [promotion rules](evaluation.md) by task. Label any regression `outcome: regression` even if aggregate completion improved. Otherwise use `shared` for a shared critical failure, `incomplete` for insufficient evidence or `clear` for no such finding. A visual-only gain can be a `variant`.
-- Use `--require-trials` for new runs. Freeze primary `tasks` once. Every scored round includes every task, with one `matches` row per B pair in team order. List the [two trials](trials.md) parent first. The parent and candidate booleans record unaided success. Keep the full trace with the evidence. The validator also reads historical records without contracts when the flag is omitted. Recovery requirements still apply.
+- Use `--require-trials` for new runs. Freeze primary `tasks` once, including [entry conditions](trials.md). Keep any criterion-specific targets with the evidence. Every scored round includes every task, with one `matches` row per B pair in team order. List the [two trials](trials.md) parent first. The parent and candidate booleans record unaided success. Keep the full trace with the evidence. The validator also reads historical records without entry conditions or contracts when the flag is omitted. Recovery requirements still apply.
 - Record final reserved validation separately, including fresh reviewers for a comparison. If iteration 0 remains selected, a single fresh A and B suffice. Use `pass`, `failed`, `shared`, `unavailable` (no reserved task) or `incomplete`. Keep `recommendation` at `withheld` unless validation passed. After a shared critical failure or one on the selected version, also follow [recovery verification](#recovery-verification).
-- For an interrupted run, use `final.result: incomplete` with the blocker. Keep the requested attempt count and omit unstarted rounds. Record blocked evaluations as `held` with `outcome: incomplete`, omitting unavailable scores and identities. Never invent reviewers. For critique or historical review, display available evidence without claiming this validation passed.
+- If the evaluation itself stops early, use `final.result: incomplete` with the blocker. Keep the requested attempt count and omit unstarted rounds. Record blocked evaluations as `held` with `outcome: incomplete`, omitting unavailable scores and identities. Never invent reviewers. For critique or historical review, display available evidence without claiming this validation passed.
 
 ## Recovery verification
 

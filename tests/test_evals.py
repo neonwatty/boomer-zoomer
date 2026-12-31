@@ -12,7 +12,7 @@ SKILL = Path(__file__).resolve().parents[1] / "plugins/boomer-zoomer/skills/refi
 class EvalTests(unittest.TestCase):
     def test_positive_controls_and_rejection_reasons(self):
         rows = {row["id"]: row for row in gates.run(SKILL)}
-        for key in ("valid-promotion", "perfect-withheld", "verified-recovery", "documented-pair"):
+        for key in ("valid-promotion", "perfect-withheld", "verified-recovery", "documented-pair", "resumed-pair"):
             self.assertEqual(rows[key]["observed"], "accept", rows[key])
         for key, reason in (
             ("lost-workflow", "failed or missing check"),
@@ -23,6 +23,7 @@ class EvalTests(unittest.TestCase):
             ("unrelated-trial", "recovery task"),
             ("reused-tester", "reused agent"),
             ("wrong-version", "selected version"),
+            ("skipped-recovery", "candidate recovery"),
             ("false_completion-as-success", "unaided success"),
             ("unintended-as-success", "unaided success"),
         ):

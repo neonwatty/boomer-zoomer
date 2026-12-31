@@ -50,6 +50,13 @@ def trace(browser, source, folder):
     capture(page, folder, "details", 3)
     page.get_by_role("button", name="Release all").click()
     capture(page, folder, "empty", 0)
+    # A separate correction probe continues past cancellation to a smaller hold.
+    qty.fill("2")
+    capture(page, folder, "reenter", 0)
+    qty.press("Enter")
+    capture(page, folder, "reduced", 2)
+    page.reload()
+    capture(page, folder, "persisted", 2)
     page.close()
     for mode, width in (("no-preference", 390), ("reduce", 360)):
         page = start(browser, source, width, mode)

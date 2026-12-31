@@ -10,7 +10,7 @@ See the [frozen protocol](workshop.md) and [v0.3.0 observations](baseline-v0.3.0
 python3.12 evals/run.py --ref v0.3.0
 ```
 
-Add `--out /path/to/new-private-folder` to keep the extracted skill, four HTML controls and results.json outside the repository. The runner exits 0 for agreement, 1 for a mismatch and 2 for a failed positive control. The original seven controls had one mismatch on v0.3.0. The 0.4.0 set added seven controls. The 0.4.1 pair adds a valid resumed task and the same record with a skipped recovery judgment. Report these two separately for older versions. A complete v0.3.0 run still exits 1. Inspect each rejection reason and exclude unrelated errors. An exception or failed positive control invalidates the comparison.
+Add `--out /path/to/new-private-folder` to keep the extracted skill, four HTML controls and results.json outside the repository. The runner exits 0 for agreement, 1 for a mismatch and 2 for a failed positive control. The [repair desk protocol](repair.md) adds seven interaction records after the first 16, three matched browser comparisons and six replay checks. Run the browser and reviewer checks privately. The original seven controls had one mismatch on v0.3.0. The 0.4.0 set added seven controls. The 0.4.1 pair adds a valid resumed task and the same record with a skipped recovery judgment. Report these two separately for older versions. A complete v0.3.0 run still exits 1. Inspect each rejection reason and exclude unrelated errors. An exception or failed positive control invalidates the comparison.
 
 Optional browser evidence needs Playwright and Chromium. With Chrome already installed, this is a complete local example after exporting the folder above.
 

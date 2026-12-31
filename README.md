@@ -43,7 +43,11 @@ A full run needs independent subagents, a way to exercise the mockup and Python 
 
 The six core principles have 24 criteria, summarized on a 100-point scale. Four more criteria measure fluidity and delight separately, normally out of 8. Visual design & fluidity cannot break a tie or compensate for a lost capability. Agent trials provide hypotheses about usability. Check important decisions with real people.
 
-### Evidence and behavior in 0.4
+### Evidence and behavior in 0.5
+
+Test an ordinary goal, a goal with a meaningful constraint, and a return to unfinished work where supported. Keep a separate scenario private for final validation. For each primary task, write down what someone might misunderstand and how to detect it. Keep that information out of the tester’s brief.
+
+Replay [interaction checks](plugins/boomer-zoomer/skills/refine-ux/references/interactions.md) on affected paths. Verify what repeated input does, where the next tap or key lands and what actually changed. A confirmed regression rejects the revision. Withhold a recommendation while a consequential risk remains unresolved.
 
 Freeze a [short task contract](plugins/boomer-zoomer/skills/refine-ux/references/trials.md) for each matched goal. Give reviewers the same starting state, exact outcome and constraints for each check across versions. A change in route is allowed. A change in the goal invalidates the comparison.
 
@@ -80,11 +84,11 @@ python3 scripts/validate-run.py --require-trials /path/to/run.json
 python3 scripts/build-review.py /path/to/run.json /path/to/review.html
 ```
 
-For historical records without task contracts or entry conditions, omit `--require-trials`. Recovery checks still apply.
+For historical records missing newer task or interaction fields, omit `--require-trials`. Recovery checks still apply.
 
 The offline review includes the specified captures. Add `--live` only for trusted, self-contained simulations. Add `--fragment` for hosts that accept inline HTML. Share the output only with people allowed to see the underlying material.
 
-See the [0.4.1 interruption and correction results](evals/comparison-v0.4.1.md), [matched 0.3 and 0.4 results](evals/comparison-v0.4.0.md), [calibration checks](evals/calibration.md), [v0.3.0 baseline](evals/baseline-v0.3.0.md) and [experiment plan](docs/experiments.md) for how we test the system itself.
+See the [repair desk calibration](evals/repair.md), [0.4.1 interruption and correction results](evals/comparison-v0.4.1.md), [matched 0.3 and 0.4 results](evals/comparison-v0.4.0.md), [calibration checks](evals/calibration.md), [v0.3.0 baseline](evals/baseline-v0.3.0.md) and [experiment plan](docs/experiments.md) for how we test the system itself.
 
 ## Contributing
 

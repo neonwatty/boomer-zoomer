@@ -68,6 +68,24 @@ class RunTests(unittest.TestCase):
         self.run_data.update(selected=0, recommendation="withheld",
                              final={"result": "unavailable", "reason": "No reserve."})
 
+    def test_unresolved_interaction_only_blocks_selected_design(self):
+        original = self.run_data["versions"][0]
+        original["checks"] = {"scope": "risk"}
+        self.check()
+        self.v["status"] = "rejected"
+        self.run_data["selected"] = 0
+        for state in ("risk", "fail", "missing"):
+            original["checks"]["scope"] = state
+            self.check("unresolved interaction risk")
+        original["checks"]["scope"] = "pass"
+        self.v["checks"]["scope"] = "risk"
+        self.check()
+
+    def test_order_excludes_unscored_attempts(self):
+        self.run_data["versions"][1:] = [dict(id=1, parent=0, status="verification", reason="Check"), attempt(2, 0)]
+        self.run_data.update(attempts=2, selected=2)
+        self.assertEqual(self.check()["presentation_order"], [dict(id=2, a="parent", c="candidate")])
+
     def test_valid_decisions_and_files(self):
         self.assertEqual(self.check()["agent_ids"], 11)
         self.v["scores"]["core"][1] = 100

@@ -1,4 +1,5 @@
 """Exercise real build outputs, with the sample instructions as the fixture."""
+from copy import deepcopy
 import json
 import re
 import shutil
@@ -94,6 +95,60 @@ class ReviewTests(unittest.TestCase):
         task["entry"] = "detour"
         self.assertIn("task entry", self.cli("validate-run.py").stderr)
 
+    def test_task_mix_and_private_probe(self):
+        self.run = example("run-record.md")
+        task = self.run["tasks"]["hold"]
+        for key, value in (("kind", "unknown"), ("kind", "interrupted"), ("probe", " ")):
+            previous, task[key] = task[key], value
+            self.assertIn(key, self.cli("validate-run.py", "--require-trials").stderr)
+            task[key] = previous
+        original = self.run["omitted"]
+        for invalid in ({}, dict(original, ordinary="Already tested"), dict(original, constrained=" "),
+                        dict(original, interruption="typo")):
+            self.run["omitted"] = invalid
+            self.assertIn("omitted", self.cli("validate-run.py", "--require-trials").stderr)
+        task.update(kind="constrained")
+        self.run["omitted"] = {"ordinary": "Out of scope", "interrupted": "No resume"}
+        self.assertEqual(self.cli("validate-run.py", "--require-trials").returncode, 0)
+
+    def test_all_kinds_and_interaction_gate_precedence(self):
+        self.run = example("run-record.md")
+        del self.run["omitted"]
+        row = self.run["versions"][1]
+        for kind, entry in (("constrained", "ordinary"), ("interrupted", "interrupted")):
+            self.run["tasks"][kind] = dict(self.run["tasks"]["hold"], kind=kind, entry=entry)
+            pair = deepcopy(row["matches"][0])
+            if kind == "interrupted":
+                for trial in pair["trials"]:
+                    trial["recovery"] = "success"
+            row["matches"].append(dict(pair, task=kind))
+            row["team"]["b"].extend([kind + "-p", kind + "-c"])
+        row["scores"]["task"] = ["3/3", "3/3"]
+        self.assertEqual(self.cli("validate-run.py", "--require-trials").returncode, 0)
+        for field in ("team", "cards", "scores", "order", "matches", "outcome"):
+            del row[field]
+        self.run.update(selected=0, recommendation="withheld")
+        row["status"] = "held"
+        row["checks"]["target"] = "missing"
+        self.assertEqual(self.cli("validate-run.py", "--require-trials").returncode, 0)
+        row["checks"]["scope"] = "fail"
+        self.assertIn("status rejected", self.cli("validate-run.py", "--require-trials").stderr)
+        row["status"] = "rejected"
+        self.assertEqual(self.cli("validate-run.py", "--require-trials").returncode, 0)
+
+    def test_interaction_checks_cover_each_design(self):
+        self.run = example("run-record.md")
+        for version in self.run["versions"]:
+            for key in ("repeat", "target", "scope"):
+                checks = version["checks"]
+                del checks[key]
+                self.assertIn(key, self.cli("validate-run.py", "--require-trials").stderr)
+                self.assertEqual(self.cli("validate-run.py").returncode, 0)
+                checks[key] = "unknown"
+                self.assertIn(key, self.cli("validate-run.py").stderr)
+                checks[key] = "N/A"
+        self.assertEqual(self.cli("validate-run.py", "--require-trials").returncode, 0)
+
     def test_recovery_tracks_each_side_of_a_resumed_task(self):
         self.run = example("run-record.md")
         row = self.run["versions"][1]
@@ -104,6 +159,9 @@ class ReviewTests(unittest.TestCase):
         for entry in ("failed", "interrupted", "interrupted-failure"):
             with self.subTest(entry=entry):
                 self.run["tasks"]["hold"]["entry"] = entry
+                if entry == "interrupted":
+                    self.run["tasks"]["hold"]["kind"] = "interrupted"
+                    self.run["omitted"]["ordinary"] = self.run["omitted"].pop("interrupted")
                 before["recovery"] = after["recovery"] = "N/A"
                 self.assertIn("parent recovery", self.cli("validate-run.py").stderr)
                 before["recovery"] = "success"
@@ -124,6 +182,8 @@ class ReviewTests(unittest.TestCase):
         for entry in ("interrupted", "interrupted-failure"):
             self.run["tasks"]["hold"]["entry"] = entry
             self.assertIn("require K4", self.cli("validate-run.py").stderr)
+        self.run["tasks"]["hold"]["kind"] = "interrupted"
+        self.run["omitted"]["ordinary"] = self.run["omitted"].pop("interrupted")
         original.write_text(json.dumps(dict(card, K4="?")))
         row["scores"]["core"][0] = None
         self.assertIn("requires a hold", self.cli("validate-run.py").stderr)

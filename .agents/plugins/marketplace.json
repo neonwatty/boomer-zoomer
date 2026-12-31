@@ -1,0 +1,17 @@
+{
+  "name": "boomer-zoomer",
+  "plugins": [
+    {
+      "name": "boomer-zoomer",
+      "source": {
+        "source": "local",
+        "path": "./plugins/boomer-zoomer"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

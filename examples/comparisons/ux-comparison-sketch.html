@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare two ways to move a task · Boomer Zoomer</title>
+<style>
+  :root {color-scheme:light dark;--border:light-dark(#d5dedb,#485657);--foreground:light-dark(#232d30,#f2f2ec)}
+  body {margin:0 auto;padding:clamp(10px,4vw,36px);max-width:810px;color:var(--foreground);font:16px/1.5 system-ui,sans-serif}
+  h2,h3 {margin:0;line-height:1.25}
+  .text-small {font-size:13px}
+  .text-muted {color:light-dark(#586668,#b4bfbd)}
+  .viz-row {display:flex;gap:8px;flex-wrap:wrap}
+  .btn {font:inherit;border:1px solid var(--border);border-radius:9px;padding:9px 12px;cursor:pointer}
+  .btn[aria-pressed=true] {color:light-dark(#fff,#182d27);background:light-dark(#14674f,#a0e4c7)}
+</style>
+</head>
+<body>
+<div id="ux-branch-demo">
+  <style>
+    #ux-branch-demo {
+      color-scheme: light dark;
+      --paper:light-dark(#fffefa,#202326);--ink:light-dark(#232d30,#f2f2ec);
+      --sub:light-dark(#586668,#b4bfbd);--line:light-dark(#d6dcda,#444f51);
+      --soft:light-dark(#f0f3f1,#303838);--green:light-dark(#12644f,#9ee6c9);
+      --chip:light-dark(#e2f3eb,#243e36);--accent:light-dark(#14674f,#a0e4c7);
+      --onAccent:light-dark(#fff,#182d27);--wire:light-dark(#97a7a4,#687a78);
+      color:var(--ink);font:14px/1.4 system-ui,sans-serif;container-type:inline-size;
+    }
+    #ux-branch-demo * {box-sizing:border-box}
+    #ux-branch-demo [hidden] {display:none!important}
+    #ux-branch-demo button {font:inherit;font-weight:500; color:inherit; border:1px solid var(--line);background:var(--paper);border-radius:9px;min-height:36px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
+    #ux-branch-demo button:hover {background:var(--soft)}
+    #ux-branch-demo button[aria-pressed=true] {background:var(--accent);border-color:var(--accent);color:var(--onAccent)}
+    #ux-branch-demo .intro {margin:0 66px 14px 0;display:grid;gap:3px}
+    #ux-branch-demo .eyebrow {color:var(--sub);font-weight:500;font-size:12px}
+    #ux-branch-demo h2 {font-size:18px;letter-spacing:-.035em;font-weight:600;margin:0}
+    #ux-branch-demo .space {background:radial-gradient(circle at 1px 1px,var(--line) .8px,transparent 1px) 0 0/16px 16px;border:1px solid var(--line);border-radius:16px;padding:16px}
+    #ux-branch-demo .parent {display:flex;width:fit-content;margin:auto;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:12px;font-weight:500}
+    #ux-branch-demo .fork {height:32px;position:relative;display:flex;justify-content:center}
+    #ux-branch-demo .fork:before {content:"";height:15px;width:1px;background:var(--wire)}
+    #ux-branch-demo .fork:after {content:"";position:absolute;bottom:0;border:1px solid var(--wire);border-bottom:0;width:calc(50% + 8px);height:17px;border-radius:9px 9px 0 0}
+    #ux-branch-demo .pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    #ux-branch-demo .node {min-width:0;border-radius:14px;border:1px solid var(--line);background:var(--paper);box-shadow:0 2px 5px light-dark(#293a370a,#0002)}
+    #ux-branch-demo .chosen {box-shadow:0 0 0 2px var(--accent)}
+    #ux-branch-demo .caption {display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:10px 13px}
+    #ux-branch-demo .letter {border-radius:6px;background:var(--soft);font-size:13px;font-weight:600;padding:3px 8px}
+    #ux-branch-demo .title {letter-spacing:-.02em;font-weight:550}
+    #ux-branch-demo .pick {margin-left:auto;color:var(--green);font-size:12px;font-weight:600}
+    #ux-branch-demo .day {padding:12px 12px 2px}
+    #ux-branch-demo .day+.day {padding-top:6px}
+    #ux-branch-demo .date {display:flex;gap:6px;font-weight:550;align-items:center;margin-bottom:4px;color:var(--sub);font-size:12px}
+    #ux-branch-demo .count {font-variant-numeric:tabular-nums;font-size:11px;color:var(--sub);background:var(--soft);padding:1px 6px;border-radius:5px}
+    #ux-branch-demo .entry {min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:4px 0;font-size:13px}
+    #ux-branch-demo .subject {display:flex;align-items:center;gap:7px}
+    #ux-branch-demo .subject:before {content:"";width:8px;height:8px;border-radius:50%;background:var(--wire);flex-shrink:0}
+    #ux-branch-demo .target .subject:before {background:var(--accent)}
+    #ux-branch-demo .target {font-weight:550}
+    #ux-branch-demo .entry button {font-size:12px;font-weight:550;padding:5px 9px;background:var(--chip);color:var(--green);border-color:transparent}
+    #ux-branch-demo .entry button:hover {border-color:var(--green)}
+    #ux-branch-demo .time {font-size:12px;white-space:nowrap;color:var(--sub);font-variant-numeric:tabular-nums}
+    #ux-branch-demo .foot {margin:6px 12px 0;min-height:47px;display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);font-size:12px;color:var(--sub);flex-wrap:wrap}
+    #ux-branch-demo .foot button {min-height:34px;color:var(--green);padding:4px 8px}
+    #ux-branch-demo .foot button:first-of-type {margin-left:auto}
+    #ux-branch-demo .vote {display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:9px}
+    #ux-branch-demo .ask {text-align:center;font-weight:550;margin-top:16px}
+    #ux-branch-demo .result {display:grid;gap:4px;margin-top:15px;padding:13px 15px;border-radius:12px;background:var(--soft)}
+    #ux-branch-demo .result strong {font-weight:600}
+    #ux-branch-demo .summary {display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+    #ux-branch-demo .reason {color:var(--sub);font-size:13px}
+    @container (max-width:610px) {
+      #ux-branch-demo .pair {grid-template-columns:minmax(0,1fr);padding-left:13px;position:relative}
+      #ux-branch-demo .pair:before {content:"";position:absolute;border-left:1px solid var(--wire);left:0;top:-14px;bottom:24%}
+      #ux-branch-demo .node {position:relative}
+      #ux-branch-demo .node:before {content:"";position:absolute;background:var(--wire);width:14px;top:50%;left:-14px;height:1px}
+      #ux-branch-demo .fork {height:26px}
+      #ux-branch-demo .fork:after {left:0;top:12px;width:50%;height:10px;border-right:0;border-radius:6px 0 0}
+      #ux-branch-demo .fork:before {height:12px}
+      #ux-branch-demo .space {padding:10px}
+      #ux-branch-demo .entry {min-height:38px}
+      #ux-branch-demo .day {padding-top:6px}
+    }
+    @media (pointer:coarse) {
+      #ux-branch-demo button,#ux-branch-demo .foot button {min-height:44px}
+      #ux-branch-demo .entry {min-height:52px}
+    }
+  </style>
+  <div class="intro">
+    <div class="eyebrow">Illustrative comparison · Two working variations</div>
+    <h2>Move “Print badges” to tomorrow</h2>
+  </div>
+  <div class="space">
+    <div class="parent">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="6" y="1" width="4" height="4" rx="1"/><path d="M8 5v3M3 11V8h10v3"/><rect x="1" y="11" width="4" height="4" rx="1"/><rect x="11" y="11" width="4" height="4" rx="1"/></svg>
+      Original · Event tasks
+    </div>
+    <div class="fork" aria-hidden="true"></div>
+    <div class="pair">
+      <section class="node" aria-label="Version A"></section>
+      <section class="node" aria-label="Version B"></section>
+    </div>
+  </div>
+  <div class="ask">Which would you keep?</div>
+  <div class="vote" role="group" aria-label="Choose a direction">
+    <button type="button" data-vote="A" aria-pressed="false">A</button>
+    <button type="button" data-vote="B" aria-pressed="false">B</button>
+    <button type="button" data-vote="Tie" aria-pressed="false">Tie</button>
+    <button type="button" data-vote="Neither" aria-pressed="false">Neither</button>
+  </div>
+  <div aria-live="polite">
+    <div class="result" hidden>
+      <div class="summary"><strong class="yourPick"></strong><strong>Example prediction · B</strong></div>
+      <div class="reason">B takes one tap and shows the task moving. A asks for the destination first. Both offer Undo.</div>
+    </div>
+  </div>
+  <template>
+    <div class="caption"><span class="letter"></span><span class="title">Event tasks</span><span class="pick"></span></div>
+    <div class="day today">
+      <div class="date">Today <span class="count">2</span></div>
+      <div class="entry"><span class="subject">Venue call</span><span class="time">10 am</span></div>
+      <div class="entry target"><span class="subject">Print badges</span><button type="button" class="move"></button></div>
+    </div>
+    <div class="day tomorrow">
+      <div class="date">Tomorrow <span class="count">1</span></div>
+      <div class="entry"><span class="subject">Team lunch</span><span class="time">12 pm</span></div>
+    </div>
+    <div class="foot"><span class="notice" aria-live="polite"></span><button class="cancel" type="button" hidden>Cancel</button><button class="confirm" type="button" hidden>Tomorrow</button></div>
+  </template>
+  <script>
+  (() => {
+    const root = document.getElementById('ux-branch-demo');
+    const nodes = [...root.querySelectorAll('.node')];
+    const votes = [...root.querySelectorAll('[data-vote]')];
+    const state = {a:0, b:0, vote:null};
+    function update(index,animate=false) {
+      const node = nodes[index];
+      const mode = index ? state.b : state.a;
+      const moved = mode === 2;
+      const row = node.querySelector('.target');
+      const destination = node.querySelector(moved ? '.tomorrow' : '.today');
+      const button = row.querySelector('button');
+      if (row.parentElement !== destination) {
+        const start = row.getBoundingClientRect();
+        destination.append(row);
+        if (animate && index && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && row.animate) {
+          const offset = start.top - row.getBoundingClientRect().top;
+          row.getAnimations().forEach(a=>a.cancel());
+          row.animate([{transform:'translateY('+offset+'px)',background:'var(--chip)'},{transform:'translateY(0)',background:'var(--paper)'}],{duration:340,easing:'cubic-bezier(.2,.85,.3,1)'});
+        }
+      }
+      node.querySelector('.today .count').textContent = moved ? '1' : '2';
+      node.querySelector('.tomorrow .count').textContent = moved ? '2' : '1';
+      button.textContent = moved ? 'Undo' : (index ? 'Tomorrow ↓' : 'Move…');
+      node.querySelector('.notice').textContent = mode === 1 ? 'Move to' : (moved ? '✓ Moved to tomorrow' : '3 tasks');
+      node.querySelector('.confirm').hidden = mode !== 1;
+      node.querySelector('.cancel').hidden = mode !== 1;
+      if (animate) (mode === 1 ? node.querySelector('.confirm') : button).focus({preventScroll:true});
+    }
+    function renderVote() {
+      votes.forEach(b=>b.setAttribute('aria-pressed',String(state.vote === b.dataset.vote)));
+      root.querySelector('.result').hidden = !state.vote;
+      root.querySelector('.yourPick').textContent = 'Your choice · ' + (state.vote || '');
+      nodes.forEach((node,i)=>{
+        const picked = state.vote === (i ? 'B' : 'A');
+        node.classList.toggle('chosen',picked);
+        node.querySelector('.pick').textContent = picked ? '✓ Your pick' : '';
+      });
+    }
+    nodes.forEach((node,i)=>{
+      node.append(root.querySelector('template').content.cloneNode(true));
+      node.querySelector('.letter').textContent = i ? 'B' : 'A';
+      const key = i ? 'b' : 'a';
+      function set(mode) {state[key]=mode;update(i,true);}
+      node.querySelector('.move').addEventListener('click',()=>set(state[key] ? 0 : (i ? 2 : 1)));
+      node.querySelector('.confirm').addEventListener('click',()=>set(2));
+      node.querySelector('.cancel').addEventListener('click',()=>set(0));
+    });
+    votes.forEach(b=>b.addEventListener('click',()=>{state.vote=b.dataset.vote;renderVote()}));
+    update(0); update(1); renderVote();
+  })();
+  </script>
+</div>
+</body>
+</html>

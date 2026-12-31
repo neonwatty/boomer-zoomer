@@ -1,0 +1,93 @@
+{
+  "incumbent": {
+    "core_percent": 97.92,
+    "principles": {
+      "S": {
+        "earned": 7,
+        "possible": 8
+      },
+      "C": {
+        "earned": 8,
+        "possible": 8
+      },
+      "F": {
+        "earned": 8,
+        "possible": 8
+      },
+      "K": {
+        "earned": 8,
+        "possible": 8
+      },
+      "U": {
+        "earned": 8,
+        "possible": 8
+      },
+      "T": {
+        "earned": 8,
+        "possible": 8
+      }
+    },
+    "delight": {
+      "earned": 8,
+      "possible": 8
+    },
+    "missing_evidence": [],
+    "not_applicable": []
+  },
+  "candidate": {
+    "core_percent": 100.0,
+    "principles": {
+      "S": {
+        "earned": 8,
+        "possible": 8
+      },
+      "C": {
+        "earned": 8,
+        "possible": 8
+      },
+      "F": {
+        "earned": 8,
+        "possible": 8
+      },
+      "K": {
+        "earned": 8,
+        "possible": 8
+      },
+      "U": {
+        "earned": 8,
+        "possible": 8
+      },
+      "T": {
+        "earned": 8,
+        "possible": 8
+      }
+    },
+    "delight": {
+      "earned": 7,
+      "possible": 8
+    },
+    "missing_evidence": [],
+    "not_applicable": []
+  },
+  "changes": {
+    "core": {
+      "gains": {
+        "S3": [
+          1,
+          2
+        ]
+      },
+      "declines": {}
+    },
+    "delight": {
+      "gains": {},
+      "declines": {
+        "D4": [
+          2,
+          1
+        ]
+      }
+    },
+    "unresolved": []
+  }
+}

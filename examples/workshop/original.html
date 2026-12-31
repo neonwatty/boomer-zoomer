@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orchid House · Workshops</title>
+<style>
+:root{color-scheme:dark;--base:#17152c;--plum:#302442;--peach:#ffbd99;--ink:#fcf6ff;--soft:#cfc3db;--line:#8a749c}
+*{box-sizing:border-box}
+body{background:var(--base);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0;padding:clamp(14px,5vw,48px)}
+main{margin:auto;max-width:620px}
+header{color:var(--peach);font-weight:650;display:flex;justify-content:space-between;gap:8px}
+header span{color:var(--soft);font-weight:400}
+section{background:var(--plum);border:1px solid var(--line);padding:20px;margin-top:25px;border-radius:14px}
+h1{font-size:21px;font-weight:550;margin:0 0 3px}
+p{color:var(--soft);margin:12px 0}
+details{margin-top:20px}
+summary{cursor:pointer;color:var(--peach)}
+form{margin-top:26px}
+input,button{font:inherit;color:var(--ink);background:var(--base);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px}
+input{width:72px;margin-left:8px}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.6}
+:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+[role=alert]{color:var(--peach)}
+</style>
+<main>
+<header>Orchid House <span>Workshops</span></header>
+<section aria-labelledby="title">
+<h1 id="title">Clay workshop</h1>
+<div>Saturday · 3 pm</div>
+<p>To hold places, enter the number you want to add in the box below. Then select Hold places. To release the places you have held, select Release all.</p>
+<div aria-live="polite" aria-atomic="true" id="counts"></div>
+<details><summary>Details</summary><p>Studio B · Materials included</p></details>
+<form novalidate>
+<label>Places <input type="number" min="1" max="4" step="1" value="1" id="qty" inputmode="numeric"></label>
+<div class="actions"><button>Hold places</button><button type="button" id="release">Release all</button></div>
+<div role="alert" id="error"></div>
+</form>
+<p>This draft stays on this device. No booking is sent.</p>
+</section>
+</main>
+<script>
+const field=document.getElementById('qty'), release=document.getElementById('release'), error=document.getElementById('error');
+let held=Number(localStorage.getItem('clay')||0);
+function render(){
+ document.getElementById('counts').textContent=(4-held)+' available · '+held+' held';
+ release.disabled=held===0;
+ error.textContent='';
+ field.removeAttribute('aria-invalid');
+ field.value='1';
+}
+function save(n){held=n;localStorage.setItem('clay',String(held));render()}
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault();
+ const n=field.valueAsNumber;
+ if(!Number.isInteger(n)||n<1||n>4-held){
+  error.textContent=held===4?'All four places are held. Release them to start again.':'Choose a whole number from 1 to '+(4-held)+'.';
+  field.setAttribute('aria-invalid','true');field.focus();return;
+ }
+ save(held+n);
+};
+release.onclick=()=>save(0);
+render();
+</script>
+</html>

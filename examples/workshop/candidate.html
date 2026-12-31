@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orchid House · Workshops</title>
+<style>
+:root{color-scheme:dark;--base:#17152c;--plum:#302442;--peach:#ffbd99;--ink:#fcf6ff;--soft:#cfc3db;--line:#8a749c}
+*{box-sizing:border-box}
+body{background:var(--base);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0;padding:clamp(14px,5vw,48px)}
+main{margin:auto;max-width:510px}
+header{color:var(--peach);font-weight:650;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header span{color:var(--soft);font-weight:400}
+section{background:var(--plum);border:1px solid var(--line);padding:clamp(16px,5vw,28px);padding-bottom:10px;margin-top:22px;border-radius:14px}
+h1{font-size:1.6rem;line-height:1.25;font-weight:650;margin:0 0 4px}
+p{color:var(--soft);margin:0}
+#counts{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:1.15rem;font-weight:580;margin-top:24px;font-variant-numeric:tabular-nums}
+#held{color:var(--peach)}
+#capacity{display:flex;gap:6px;margin:9px 0 26px}
+#capacity span{flex:1;border:1px solid var(--line);background:var(--base);height:9px;border-radius:3px}
+#capacity .filled{background:var(--peach);border-color:var(--peach)}
+.quantity{display:flex;align-items:center;gap:12px;font-weight:600}
+input,button{font:inherit;color:var(--ink);background:var(--base);border:1px solid var(--line);border-radius:8px;min-height:46px;padding:8px 12px}
+input{width:78px;font-weight:500}
+button{cursor:pointer;font-weight:600}
+#hold{background:var(--peach);color:var(--base);border-color:var(--peach)}
+#release{background:transparent}
+button:disabled{cursor:default;opacity:.70}
+#hold.full{background:transparent;color:var(--soft);border-color:var(--line)}
+input::placeholder{color:var(--soft)}
+:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
+.actions{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+.feedback{margin:10px 0 16px;min-height:1.5em;font-variant-numeric:tabular-nums}
+[role=alert]{color:var(--peach);font-weight:550}
+input[aria-invalid=true]{border-color:var(--peach)}
+.note{text-wrap:balance;margin:14px 0 18px;font-size:.94rem}
+details{border-top:1px solid var(--line);padding-top:6px}
+summary{cursor:pointer;color:var(--peach);padding:10px 0;min-height:44px}
+details p{padding:0 0 12px}
+@media(max-width:355px){.feedback{min-height:3em}.actions{grid-template-columns:1fr 1fr;gap:9px}button{padding-inline:4px}}
+@media(max-width:295px){.actions{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){
+ #capacity span{transition:background-color .14s,border-color .14s}
+ button:active:not(:disabled){transform:translateY(1px)}
+}
+</style>
+<main>
+<header>Orchid House <span>Workshops</span></header>
+<section aria-labelledby="title">
+<h1 id="title">Clay workshop</h1>
+<p>Saturday · 3 pm</p>
+<div aria-live="polite" aria-atomic="true" id="counts"><span id="available"></span> <span id="held"></span></div>
+<div id="capacity" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<form novalidate>
+<div class="quantity"><label for="qty">Places</label><input type="number" min="1" max="4" step="1" value="1" id="qty" inputmode="numeric" aria-describedby="preview error"></div>
+<div class="feedback">
+<p id="preview" aria-live="polite"></p>
+<div role="alert" id="error"></div>
+</div>
+<div class="actions"><button id="hold" aria-describedby="preview note">Hold places</button><button type="button" id="release">Release all</button></div>
+</form>
+<p class="note" id="note">Holds stay on this device. No booking is sent.</p>
+<details><summary>Details</summary><p>Studio B · Materials included</p></details>
+</section>
+</main>
+<script>
+const field=document.getElementById('qty'), release=document.getElementById('release'), error=document.getElementById('error');
+const hold=document.getElementById('hold'), preview=document.getElementById('preview');
+const capacity=4;
+let held=Number(localStorage.getItem('clay')||0);
+function problem(){
+ const left=capacity-held, n=field.valueAsNumber;
+ if(!left)return 'All 4 held. Release all to start over.';
+ if(!Number.isInteger(n)||n<1||n>left){
+  return left===1?'Only 1 left. Enter 1.':'Enter a whole number from 1 to '+left+'.';
+ }
+ return '';
+}
+function predict(){
+ const n=field.valueAsNumber;
+ error.textContent='';
+ field.removeAttribute('aria-invalid');
+ preview.textContent=problem()||(held?'With '+n+' more, you’d hold '+(held+n)+'.':'You’d hold '+n+(n===1?' place.':' places.'));
+}
+function render(){
+ const left=capacity-held;
+ document.getElementById('available').textContent=left+' available';
+ document.getElementById('held').textContent=held+' held';
+ document.querySelectorAll('#capacity span').forEach((bar,i)=>bar.classList.toggle('filled',i>=left));
+ release.disabled=held===0;
+ hold.classList.toggle('full',!left);
+ field.placeholder=left?'':'Full';
+ if(left)field.max=String(left);
+ else field.removeAttribute('max');
+ field.value=left?'1':'';
+ predict();
+}
+function save(n){held=n;localStorage.setItem('clay',String(held));render()}
+field.oninput=predict;
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault();
+ const message=problem();
+ if(message){
+  preview.textContent='';
+  error.textContent=message;
+  field.setAttribute('aria-invalid','true');field.focus();return;
+ }
+ save(held+field.valueAsNumber);
+};
+release.onclick=()=>{save(0);field.focus();field.select()};
+render();
+</script>
+</html>

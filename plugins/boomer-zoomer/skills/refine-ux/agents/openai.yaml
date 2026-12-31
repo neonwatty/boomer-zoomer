@@ -1,0 +1,4 @@
+interface:
+  display_name: "Refine UX"
+  short_description: "Iterate on mockups with independent UX evaluations"
+  default_prompt: "Use $refine-ux to improve this mockup for three iterations while preserving its workflows and theme."

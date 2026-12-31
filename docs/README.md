@@ -9,6 +9,7 @@ The underlying question is whether an agent can find and fix a confusing interac
 - [How to verify the product before redesigning](../plugins/boomer-zoomer/skills/refine-ux/references/product-familiarity.md)
 - [Run record and decision validation](../plugins/boomer-zoomer/skills/refine-ux/references/run-record.md)
 - [Experiments and release checks](experiments.md)
+- [Verified fixes, task planning and review navigation in 0.6](../evals/comparison-v0.6.0.md)
 - [Designer handoff and theme boundaries](../plugins/boomer-zoomer/skills/refine-ux/references/designer.md)
 - [Seven principles and all 28 scoring anchors](../plugins/boomer-zoomer/skills/refine-ux/references/rubric.md)
 - [Independent evaluation, functional checks and promotion](../plugins/boomer-zoomer/skills/refine-ux/references/evaluation.md)

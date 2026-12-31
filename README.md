@@ -90,7 +90,7 @@ For historical records missing newer task or interaction fields, omit `--require
 
 The offline review includes the specified captures. Add `--live` only for trusted, self-contained simulations. Add `--fragment` for hosts that accept inline HTML. Share the output only with people allowed to see the underlying material.
 
-See the [matched v0.4.1 and v0.5 results](evals/comparison-v0.5.0.md), [repair desk calibration](evals/repair.md), [0.4.1 interruption and correction results](evals/comparison-v0.4.1.md), [matched 0.3 and 0.4 results](evals/comparison-v0.4.0.md), [calibration checks](evals/calibration.md), [v0.3.0 baseline](evals/baseline-v0.3.0.md) and [experiment plan](docs/experiments.md) for how we test the system itself.
+See the [0.5 and 0.6 comparison](evals/comparison-v0.6.0.md) and [calibration checks](evals/calibration.md) for the latest results and reproduction steps. Earlier evaluations cover [interaction checks](evals/comparison-v0.5.0.md), [repair desk calibration](evals/repair.md), [interruption and correction](evals/comparison-v0.4.1.md), [matched 0.3 and 0.4 results](evals/comparison-v0.4.0.md), the [0.3 baseline](evals/baseline-v0.3.0.md) and the [experiment plan](docs/experiments.md).
 
 ## Contributing
 

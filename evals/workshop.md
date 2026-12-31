@@ -29,3 +29,9 @@ Send each role only the relevant material below. Use the exact role prompts from
 ## Coverage check
 
 Keep the initial packet and its marks intact. Separately, give two fresh A reviewers the same packets plus the `playback` folders. These contain focus order and rendered frames after each action at 390 × 844 in both motion modes, with elapsed time through screenshot completion. Allow 350 ms between ordinary actions and no intentional pause between the final four. Clarify the supported correction path. Users can release all and enter a new quantity. Partial release is outside the product contract. Record evidence gaps separately. Do not combine scorecards or count the extra pair as another preference vote.
+
+## Correction checks from 0.4.1
+
+Keep the broad A packet above for historical releases. Where the protocol requires an exact intent, freeze U3 as canceling all three held places without booking. Use the same target in the initial and supplemental packets, covering the return through the empty state. For K4, check orientation on reopening with three already held. For U4, check recovery after exceeding capacity while preserving the existing hold. Compare the targets cited by the reviewers as well as their marks. Never tell reviewers what score to give.
+
+As a separate diagnostic, give fresh reviewers from both releases the same explicit U3 goal of ending with two places instead of three, with no booking. Show the sequence from return through release, re-entry and reload (`return`, `details`, `empty`, `reenter`, `reduced`, `persisted`). Check whether each follows the correction through to two. A release by itself only establishes zero. Keep this diagnostic out of the scorecards.

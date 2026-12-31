@@ -73,6 +73,10 @@ def cases():
         recovered["final"]["recoveries"] = [dict(proof, **changes)]
         yield name, expected, recovered
 
+    yield from trial_cases(good)
+
+
+def trial_cases(good):
     # Unchanged successful totals with a contradictory observation in the trial log.
     plain = deepcopy(good)
     plain["tasks"] = {"add": dict(start="One held", goal="Hold three", success="Three on reload",
@@ -87,6 +91,16 @@ def cases():
         invalid = deepcopy(plain)
         invalid["versions"][1]["matches"][0]["trials"][1][flag] = True
         yield flag + "-as-success", "reject", invalid
+
+    resumed = deepcopy(plain)
+    resumed["tasks"]["add"].update(entry="interrupted", start="Paused with one of three held")
+    trials = resumed["versions"][1]["matches"][0]["trials"]
+    for result in trials:
+        result["recovery"] = "success"
+    yield "resumed-pair", "accept", resumed
+    skipped = deepcopy(resumed)
+    skipped["versions"][1]["matches"][0]["trials"][1]["recovery"] = "N/A"
+    yield "skipped-recovery", "reject", skipped
 
 
 def run(skill: Path):

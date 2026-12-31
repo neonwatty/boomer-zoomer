@@ -21,7 +21,7 @@ The coordinator can use this compact handoff. Attach only the supporting evidenc
 Task, users and viewport
 Best version to open, assets and candidate destination
 Product inventory, original behaviors, theme, protected strengths and test command
-A · Criterion, current score, observed state, evidence link
+A · Criterion, frozen user outcome, current score, observed state, evidence link
 B · First action, prediction, verified outcome, detour count, recovery and any harmful effects
 C · Preferred version, deciding moment and tradeoff
 D · Separate craft findings and any missing evidence

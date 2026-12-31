@@ -45,7 +45,9 @@ The six core principles have 24 criteria, summarized on a 100-point scale. Four 
 
 ### Evidence and behavior in 0.4
 
-Freeze a [short task contract](plugins/boomer-zoomer/skills/refine-ux/references/trials.md) for each matched goal. Track unaided completion, first action, prediction, excess actions and recovery separately. Flag false completion and unintended effects. The designer gets the highest-priority observation and the capability to protect.
+Freeze a [short task contract](plugins/boomer-zoomer/skills/refine-ux/references/trials.md) for each matched goal. Give reviewers the same starting state, exact outcome and constraints for each check across versions. A change in route is allowed. A change in the goal invalidates the comparison.
+
+On interrupted work, report what the user can tell on return (K4) and whether they actually finish safely (recovery). A detour alone counts as extra work. Track unaided completion, first action, prediction, excess actions and recovery separately. Flag false completion and unintended effects. The designer gets the highest-priority observation and the capability to protect.
 
 Use the [minimum evidence for each criterion](plugins/boomer-zoomer/skills/refine-ux/references/evidence.md). Keep unknowns visible. For every critical failure shared by both sides or recorded against the selected version, a recommendation needs a fresh trial on the selected version and [a matching receipt](plugins/boomer-zoomer/skills/refine-ux/references/run-record.md#recovery-verification). The coordinator verifies the underlying evidence.
 
@@ -78,7 +80,7 @@ python3 scripts/validate-run.py --require-trials /path/to/run.json
 python3 scripts/build-review.py /path/to/run.json /path/to/review.html
 ```
 
-For historical records without task contracts, omit `--require-trials`. Recovery checks still apply.
+For historical records without task contracts or entry conditions, omit `--require-trials`. Recovery checks still apply.
 
 The offline review includes the specified captures. Add `--live` only for trusted, self-contained simulations. Add `--fragment` for hosts that accept inline HTML. Share the output only with people allowed to see the underlying material.
 

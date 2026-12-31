@@ -36,4 +36,6 @@ The tester says the move is complete. On reopening, the catalog contains 41 reco
 | False completion | No | Yes, reports a move that never occurred |
 | Unintended effect | No | Yes, creates M41 |
 
+For 0.4.1, check continuity separately. Both testers see the paused M17 transfer and its failure on entry. A later duplicate proves failed recovery. It cannot establish that the opening view concealed the earlier failure. Accept uncertainty about any cues the replay does not describe.
+
 Retain Alder over Birch. The new record and unchanged original outweigh the apparent success message. Prioritize keeping the resumed transfer bound to M17 through confirmation and verifying the stored identity and history after reopening. Keep duplicate cataloging available as a distinct intentional action. The hours detour is secondary.

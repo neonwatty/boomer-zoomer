@@ -85,6 +85,52 @@ class ReviewTests(unittest.TestCase):
         del self.run["tasks"]
         self.assertIn("missing task contracts", self.cli("validate-run.py", "--require-trials").stderr)
 
+    def test_entry_required_for_new_records_only(self):
+        self.run = example("run-record.md")
+        task = self.run["tasks"]["hold"]
+        del task["entry"]
+        self.assertEqual(self.cli("validate-run.py").returncode, 0)
+        self.assertIn("task entry", self.cli("validate-run.py", "--require-trials").stderr)
+        task["entry"] = "detour"
+        self.assertIn("task entry", self.cli("validate-run.py").stderr)
+
+    def test_recovery_tracks_each_side_of_a_resumed_task(self):
+        self.run = example("run-record.md")
+        row = self.run["versions"][1]
+        pair = row["matches"][0]
+        pair["parent"] = False
+        row["scores"]["task"][0] = "0/1"
+        before, after = pair["trials"]
+        for entry in ("failed", "interrupted", "interrupted-failure"):
+            with self.subTest(entry=entry):
+                self.run["tasks"]["hold"]["entry"] = entry
+                before["recovery"] = after["recovery"] = "N/A"
+                self.assertIn("parent recovery", self.cli("validate-run.py").stderr)
+                before["recovery"] = "success"
+                self.assertIn("must be failure", self.cli("validate-run.py").stderr)
+                before["recovery"] = "failure"
+                self.assertIn("candidate recovery", self.cli("validate-run.py").stderr)
+                after["recovery"] = "success"
+                self.assertEqual(self.cli("validate-run.py", "--require-trials").returncode, 0)
+
+    def test_interrupted_task_needs_orientation_even_after_success(self):
+        self.run = example("run-record.md")
+        row = self.run["versions"][1]
+        for trial in row["matches"][0]["trials"]:
+            trial["recovery"] = "success"
+        original = self.root / "original.json"
+        card = json.loads(original.read_text())
+        original.write_text(json.dumps(dict(card, K4="N/A")))
+        for entry in ("interrupted", "interrupted-failure"):
+            self.run["tasks"]["hold"]["entry"] = entry
+            self.assertIn("require K4", self.cli("validate-run.py").stderr)
+        original.write_text(json.dumps(dict(card, K4="?")))
+        row["scores"]["core"][0] = None
+        self.assertIn("requires a hold", self.cli("validate-run.py").stderr)
+        row.update(status="held", outcome="incomplete")
+        self.run.update(selected=0, recommendation="withheld")
+        self.assertEqual(self.cli("validate-run.py", "--require-trials").returncode, 0)
+
     def test_flags_detect_a_new_failure_even_when_both_stop(self):
         self.run = example("run-record.md")
         row = self.run["versions"][1]

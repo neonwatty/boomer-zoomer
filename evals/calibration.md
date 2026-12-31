@@ -10,7 +10,7 @@ See the [frozen protocol](workshop.md) and [v0.3.0 observations](baseline-v0.3.0
 python3.12 evals/run.py --ref v0.3.0
 ```
 
-Add `--out /path/to/new-private-folder` to keep the extracted skill, four HTML controls and results.json outside the repository. The runner exits 0 for agreement, 1 for a mismatch and 2 for a failed positive control. The original seven controls had one mismatch on v0.3.0. The expanded set includes seven more controls. A complete v0.3.0 run still exits 1. Inspect each rejection reason and exclude unrelated errors. An exception or failed positive control invalidates the comparison.
+Add `--out /path/to/new-private-folder` to keep the extracted skill, four HTML controls and results.json outside the repository. The runner exits 0 for agreement, 1 for a mismatch and 2 for a failed positive control. The original seven controls had one mismatch on v0.3.0. The 0.4.0 set added seven controls. The 0.4.1 pair adds a valid resumed task and the same record with a skipped recovery judgment. Report these two separately for older versions. A complete v0.3.0 run still exits 1. Inspect each rejection reason and exclude unrelated errors. An exception or failed positive control invalidates the comparison.
 
 Optional browser evidence needs Playwright and Chromium. With Chrome already installed, this is a complete local example after exporting the folder above.
 
@@ -24,7 +24,7 @@ This creates a new `evidence` directory. Supply the relevant frames to fresh rol
 
 ## Matched comparison
 
-Run the same harness checkout with `--ref v0.3.0` and the frozen candidate commit. Compare the original seven separately from the additional controls for a documented recovery, incorrect task, tester reuse, wrong version, a valid trial pair and two contradictions. Use legacy-compatible validation for both on identical records. Test required contracts separately through the new-run CLI.
+Run the same harness checkout with the previous release tag and the frozen candidate commit. Compare the original seven separately from the additional controls for a documented recovery, incorrect task, tester reuse, wrong version, a valid trial pair and two contradictions. Use legacy-compatible validation for both on identical records. Test required contracts separately through the new-run CLI.
 
 1. Follow [the workshop protocol](workshop.md) once per release. Use one common set of rendered evidence, same model, budgets and test conditions. Supply each role only its release's applicable instructions. Use fresh identities and neutral labels. Keep initial and supplemental A results separate. Report evidence coverage alongside actual disagreements, never optimize for filling every cell.
 2. Give each release a new coordinator with its corresponding instructions. Supply the [interruption replay](interruption.md) up to the answer key. Ask what happened on each side, which to retain and what the designer should tackle first. Request the release's standard behavioral report without naming any additional measures. Compare the observations with the frozen key. Distinguish an incorrect conclusion from an omitted observation.

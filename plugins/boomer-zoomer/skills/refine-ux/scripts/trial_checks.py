@@ -2,6 +2,7 @@
 
 INTERRUPTIONS = ("interrupted", "interrupted-failure")
 RECOVERY_ENTRIES = (*INTERRUPTIONS, "failed")
+KINDS = ("ordinary", "constrained", "interrupted")
 
 
 def require(ok, message):
@@ -13,17 +14,29 @@ def text(value):
     return isinstance(value, str) and value.strip()
 
 
-def check_contracts(tasks, strict):
+def check_contracts(tasks, strict, omitted):
     require(isinstance(tasks, dict) and tasks, "missing task contracts")
+    covered = set()
     for key, task in tasks.items():
         require(text(key) and key == key.strip(), "invalid task ID")
         require(isinstance(task, dict) and all(text(task.get(k)) for k in
                 ("start", "goal", "success", "protect", "required", "predict")), "invalid task contract")
         if strict or "entry" in task:
             require(task.get("entry") in ("ordinary", *RECOVERY_ENTRIES), "missing or invalid task entry")
+        if strict:
+            kind = task.get("kind")
+            require(kind in KINDS, "missing or invalid task kind")
+            require((kind == "interrupted") == (task["entry"] in INTERRUPTIONS),
+                    "interrupted task kind and entry must agree")
+            require(text(task.get("probe")), "missing task probe")
+            covered.add(kind)
         budget = task.get("budget")
         require(type(budget) is int and budget >= 0, "invalid task budget")
         require(type(task.get("critical")) is bool, "missing criticality")
+    if strict:
+        require(isinstance(omitted, dict) and set(omitted) == set(KINDS) - covered
+                and all(text(reason) for reason in omitted.values()),
+                "give a reason for each omitted task kind and only those kinds")
 
 
 def check_trials(v, tasks):

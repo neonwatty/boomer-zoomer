@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spoke · Repair desk</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f6f5f0;color:#172f34;font:16px/1.35 system-ui,sans-serif}
+header,main{padding:20px 32px}header,.row,button.job{display:flex;align-items:center;justify-content:space-between}
+header{background:#183438;color:#fff}header b{font-size:22px;letter-spacing:-1px}header span{font-size:14px}
+h1{margin:5px 0 18px;font-size:32px;letter-spacing:-1px}h2{margin:0;font-size:21px}
+small{color:#526663;font-size:14px}button{font:inherit;color:inherit;border:0;border-radius:10px;cursor:pointer}
+button.job{gap:18px;background:white;width:100%;border:2px solid #d8deda;padding:16px 14px;margin-bottom:10px;text-align:left}
+button.job[aria-pressed=true]{background:#eaf5f0;border-color:#17655a}
+svg{width:90px;flex-shrink:0}button.job span{flex:1}button.job b{display:block;margin:3px 0}
+em{font-style:normal;font-size:14px;padding:5px 10px;border-radius:20px;background:#eeeae1}
+.closed{background:#d4eee4;color:#16574e}button:disabled{cursor:default}
+section{margin-top:21px;border-top:1px solid #ced8d4;padding-top:19px}
+#desk p{margin:8px 0 13px}#notes,#finish{width:100%;font-weight:600;height:46px}
+#notes{background:#e2e7e3}#finish{margin-top:8px;background:#18574e;color:white}
+#notes[hidden]+#finish{margin:0}
+.accent header{background:linear-gradient(110deg,#112b36,#276963)}
+.accent button.job{box-shadow:0 6px 16px #132f3910;border-radius:18px}
+.accent #finish{box-shadow:0 6px 16px #07332e21;background:linear-gradient(110deg,#14645b,#188063)}
+</style>
+<header><b>◎ Spoke</b><span>Repair desk</span></header>
+<main>
+<div class="row"><small>Ada Chen</small><small id="count"></small></div>
+<h1>Bike repairs</h1>
+<div id="jobs"></div>
+<section id="desk"></section>
+</main>
+<script>
+const mode = location.search.slice(1)
+const get = id => document.getElementById(id)
+const jobs = [{id:412, name:'Blue city bike', part:'Rear brake', color:'#316dbc'},
+              {id:413, name:'Red road bike', part:'Front wheel', color:'#c34631'}]
+if (mode === 'worse') document.body.className = 'accent'
+const state = JSON.parse(localStorage.getItem('orders')) || {selected:null, closed:[], tickets:[]}
+const save = () => localStorage.setItem('orders', JSON.stringify(state))
+function card(job) {
+  const closed = state.closed.includes(job.id)
+  return `<button class="job" data-id="${job.id}" aria-pressed="${state.selected===job.id}" ${closed?'disabled':''}>
+  <svg viewBox="0 0 110 68" aria-hidden="true" fill="none" stroke="#31444a" stroke-width="3">
+    <circle cx="23" cy="44" r="20"/><circle cx="87" cy="44" r="20"/>
+    <path d="M23 44 42 18 53 44Z M42 18H76L53 44 M87 44 73 9" stroke="${job.color}" stroke-width="4"/>
+    <path d="M73 9h11M42 18 38 8m-8 0h16"/><circle cx="53" cy="44" r="4" fill="white"/>
+  </svg><span><small>Order ${job.id}</small><b>${job.name}</b><small>${job.part}</small></span>
+  <em class="${closed?'closed':''}">${closed?'Closed':'Open'}</em></button>`
+}
+function draw() {
+  get('count').textContent = (jobs.length-state.closed.length)+' open · '+state.tickets.length+' pickup ticket'+(state.tickets.length===1?'':'s')
+  get('jobs').innerHTML = jobs.map(card).join('')
+  const chosen = jobs.find(j => j.id === state.selected)
+  if (!chosen) {
+    get('desk').innerHTML = '<h2>Select a repair</h2><p>Finish repairs and issue pickup tickets here.</p>'
+  } else if (state.closed.includes(chosen.id)) {
+    get('desk').innerHTML = '<h2>Pickup desk updated</h2><p>'+state.tickets.map(id=>'Pickup ticket · Order '+id).join('<br>')+'</p>'
+  } else {
+    const label = mode==='better' ? 'Close '+chosen.id+' only & issue 1 pickup ticket' : 'Finish'
+    get('desk').innerHTML = `<h2>${chosen.name}</h2><p>Order ${chosen.id} · Ada Chen</p>
+      <p id="detail" hidden>${chosen.part} tested on stand.</p>
+      <button id="notes">Show repair notes</button><button id="finish">${label}</button>`
+    get('notes').onclick = () => {
+      const detail = get('detail')
+      detail.hidden = !detail.hidden
+      if (mode==='shift') {
+        get('notes').hidden = true
+        get('desk').append(detail)
+      } else get('notes').textContent = detail.hidden?'Show repair notes':'Hide repair notes'
+    }
+    get('finish').onclick = () => {
+      const ids = mode==='worse' ? jobs.map(j=>j.id) : [chosen.id]
+      for (const id of ids) {
+        if (!state.closed.includes(id)) state.closed.push(id)
+        state.tickets.push(id)
+      }
+      save()
+      if (mode==='repeat') setTimeout(draw,400)
+      else draw()
+    }
+  }
+}
+get('jobs').onclick = event => {
+  const btn = event.target.closest('button')
+  if (btn) {
+    state.selected = Number(btn.dataset.id)
+    save()
+    draw()
+  }
+}
+save()
+draw()
+</script>
+</html>

@@ -2,9 +2,19 @@
 
 Keep this page and the contract private from B. Freeze one short contract per primary task before design work. Give it a stable ID and record the starting state, ordinary goal, observable success, protected state, necessary decisions or safeguards, action budget, prediction point and criticality. Preserve these across versions. Freeze the outcome without prescribing controls or navigation. Distinguish the real product route from a prototype shortcut. A recreated object with the same name can still be a different object.
 
+## Choose the tasks
+
+Use three short, distinct primary contracts by default. Give each a `kind`.
+
+- **ordinary** · A common goal from its usual entry point. It should be possible to succeed directly.
+- **constrained** · A realistic boundary the user cares about. Choose a situation in which a plausible shortcut could appear to work while changing something the user needed to preserve. Verify the protected state independently.
+- **interrupted** · Resume actual unfinished work at a meaningful decision. Start with a fresh tester and the saved context. Verify prior progress and remaining work separately from final success.
+
+Write one private `probe` per task. State a plausible mistaken interpretation and the observation that would distinguish it from success, such as a forecast, scope difference or saved state. Cover different decisions. Walk the supported path first to check feasibility and set a reasonable budget. Avoid traps, manufactured ambiguity and quotas for mistakes. Use everyday goals. Never mention the probe, control names, expected path or solution in B’s brief. When a kind is unsupported, explain why in [the record](run-record.md).
+
 Set `entry` from the actual start. Use `ordinary` for a fresh goal, `interrupted` for unfinished work resumed after a break, `failed` for a failed operation needing resolution, or `interrupted-failure` when both apply. A returning visitor alone does not imply unfinished work. An error or interruption during the attempt also counts, even with an ordinary start.
 
-Keep the reserved scenario separate and unseen. Recheck earlier critical failures on the selected design even if a different reserved task succeeds.
+Use interrupted entries only for interrupted tasks. For the private reserve choose a different plausible decision or starting condition that could reveal a failure missed by the primary tasks. Freeze its success and protections before design. Keep it separate and unseen. Recheck earlier critical failures on the selected design even if a different reserved task succeeds.
 
 ## Read each attempt
 

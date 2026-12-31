@@ -29,20 +29,23 @@ def check():
         if not os.access(hook, os.X_OK):
             sys.exit(f"{hook} must be executable")
     scripts = list(Path(".").rglob("*.js"))
-    check_sizes([*Path(".").rglob("*.py"), *scripts, *hooks, viewer], viewer)
+    pages = [viewer, Path("evals/repair.html")]
+    check_sizes([*Path(".").rglob("*.py"), *scripts, *hooks, *pages], viewer)
     subprocess.run(["ruff", "check", "."], check=True)
     subprocess.run(["vulture", "."], check=True)
     subprocess.run(["shellcheck", *hooks], check=True)
 
-    # Lint the executable script separately from the embedded JSON payload.
-    html = viewer.read_text(encoding="utf-8")
-    script, closing, _ = html.partition("<script>")[2].partition("</script>")
-    if html.count("<script>") != 1 or not closing or not script.strip():
-        sys.exit(f"{viewer} must contain one inline viewer script")
+    # Lint executable scripts separately from embedded JSON.
     with TemporaryDirectory() as folder:
-        js = Path(folder) / "review.js"
-        js.write_text(script, encoding="utf-8")
-        subprocess.run(["oxlint", "-c", ".oxlintrc.json", "--deny-warnings", js, *scripts], check=True)
+        for page in pages:
+            html = page.read_text(encoding="utf-8")
+            script, closing, _ = html.partition("<script>")[2].partition("</script>")
+            if html.count("<script>") != 1 or not closing or not script.strip():
+                sys.exit(f"{page} must contain one inline script")
+            js = Path(folder) / f"{page.stem}.js"
+            js.write_text(script, encoding="utf-8")
+            scripts.append(js)
+        subprocess.run(["oxlint", "-c", ".oxlintrc.json", "--deny-warnings", *scripts], check=True)
     subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], check=True)
 
 

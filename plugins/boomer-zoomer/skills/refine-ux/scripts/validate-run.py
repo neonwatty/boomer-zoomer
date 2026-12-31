@@ -111,7 +111,19 @@ def check_scores(v, root, pairs, baseline):
     return shared
 
 
-def check_attempt(v, root, seen, order, baseline):
+def interactions(v, strict):
+    checks = v.get("checks", {})
+    require(isinstance(checks, dict), "invalid checks")
+    values = []
+    for key in ("repeat", "target", "scope"):
+        if strict or key in checks:
+            value = checks.get(key)
+            require(value in ("pass", "N/A", "risk", "missing", "fail"), f"missing or invalid {key} check")
+            values.append(value)
+    return values
+
+
+def check_attempt(v, root, seen, order, baseline, strict):
     status = v["status"]
     if status == "verification":
         require(not any(k in v for k in ("designer", "scores", "cards")),
@@ -124,6 +136,7 @@ def check_attempt(v, root, seen, order, baseline):
     require(isinstance(checks, dict), "missing checks")
     gates = [checks.get(k) for k in ("product", "behavior", "theme")]
     require(all(x in ("pass", "fail", "missing") for x in gates), "invalid product/behavior/theme checks")
+    gates.extend(interactions(v, strict))
     if "fail" in gates or "missing" in gates:
         decision = "rejected" if "fail" in gates else "held"
         require(status == decision, f"failed or missing check requires status {decision}")
@@ -140,7 +153,7 @@ def check_attempt(v, root, seen, order, baseline):
         require(current.get(role) in ("parent", "candidate"), f"missing order.{role}")
         if len(order) % 2:
             require(current[role] != order[-1][role], f"unbalanced order.{role} in block")
-    order.append(current)
+    order.append({"id": v["id"], "a": current["a"], "c": current["c"]})
     if not partial:
         return check_scores(v, root, pairs, baseline)
 
@@ -185,7 +198,7 @@ def validate(run, root, require_trials=False):
         evidence(root, run.get("inventory"))
     tasks = run.get("tasks")
     if require_trials or "tasks" in run:
-        check_contracts(tasks, require_trials)
+        check_contracts(tasks, require_trials, run.get("omitted", {}))
     seen, order, best, shared = set(), [], 0, set()
     for i, v in enumerate(versions):
         try:
@@ -199,13 +212,14 @@ def validate(run, root, require_trials=False):
                 reviewers(v, seen, False, partial=allow_missing)
                 require(allow_missing or "card" in v, "missing baseline card")
                 baseline = read_card(evidence(root, v["card"])) if "card" in v else None
+                interactions(v, require_trials and baseline is not None)
                 if baseline and tasks and any(t.get("entry") in INTERRUPTIONS for t in tasks.values()):
                     require(baseline["K4"] != "N/A", "interrupted tasks require K4 for orientation on return")
                 continue
             require(type(v.get("parent")) is int and v["parent"] == best, f"expected parent {best}")
             require(text(v.get("reason")), "missing decision reason")
             require("status" in v, "missing status")
-            failed = check_attempt(v, root, seen, order, baseline) or set()
+            failed = check_attempt(v, root, seen, order, baseline, require_trials) or set()
             if "scores" in v and tasks:
                 check_trials(v, tasks)
             elif isinstance(v.get("matches"), list) and any(
@@ -227,16 +241,18 @@ def validate(run, root, require_trials=False):
     require(run.get("recommendation") in ("ready", "withheld"), "invalid recommendation")
     if run["recommendation"] == "ready":
         require(result == "pass", "withhold recommendation until final validation passes")
+        require(all(x in ("pass", "N/A") for x in interactions(versions[best], require_trials)),
+                "withhold recommendation for unresolved interaction risk on selected version")
         if shared or "recoveries" in final:
             check_recoveries(final, shared, best, seen, root)
     return {"attempts_recorded": len(versions) - 1, "selected": best,
-            "recommendation": run["recommendation"], "agent_ids": len(seen)}
+            "recommendation": run["recommendation"], "agent_ids": len(seen), "presentation_order": order}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
-    parser.add_argument("--require-trials", action="store_true", help="require v0.4 task contracts")
+    parser.add_argument("--require-trials", action="store_true", help="require v0.5 task contracts and interaction checks")
     args = parser.parse_args()
     try:
         run = json.loads(args.run.read_text(encoding="utf-8"), object_pairs_hook=unique)

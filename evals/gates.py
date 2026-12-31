@@ -74,6 +74,24 @@ def cases():
         yield name, expected, recovered
 
     yield from trial_cases(good)
+    yield from interaction_cases(good)
+
+
+def interaction_cases(good):
+    verified = deepcopy(good)
+    verified["versions"][1]["checks"].update(repeat="pass", target="pass", scope="pass")
+    yield "safe-interactions", "accept", verified
+    for field in ("repeat", "target", "scope"):
+        broken = deepcopy(verified)
+        broken["versions"][1]["checks"][field] = "fail"
+        yield f"accepted-{field}-failure", "reject", broken
+    incomplete = deepcopy(verified)
+    incomplete["versions"][1]["checks"]["target"] = "missing"
+    yield "unchecked-target", "reject", incomplete
+    inherited = deepcopy(verified)
+    inherited["versions"][1]["checks"]["target"] = "risk"
+    yield "recommended-risk", "reject", inherited
+    yield "withheld-risk", "accept", dict(inherited, recommendation="withheld")
 
 
 def trial_cases(good):

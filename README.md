@@ -1,6 +1,6 @@
 # Boomer Zoomer
 
-A Codex plugin for refining interactive mockups. Give it a workflow and a number of attempts. Each round produces a playable revision, checks the original behavior and puts the result in front of independent reviewers.
+A Codex plugin for refining interactive mockups. Give it a workflow and a number of attempts. It tests revisions against the original behavior, sends them to independent reviewers and shows you the versions together in the conversation.
 
 > Use Boomer Zoomer’s `refine-ux` skill on this guest import mockup for five iterations. Test phone and desktop. Keep every workflow and the current theme. Show me which changes earned their place.
 
@@ -16,6 +16,8 @@ Two places are already on hold. You want three in total. The original asks you t
 </p>
 
 In this [workshop trial](examples/workshop/README.md) both testers chose the correct action. The blind reviewer preferred the preview. A separate check caught a brief mismatch between the capacity graphic and the count during a rapid reversal. The designer removed the fade on the affected segments.
+
+Open the [iteration slider](examples/workshop/review.html) in a browser from a local checkout. Try **Hold places** in the original, move the slider, then come back. Each version remembers its own changes while the comparison is open.
 
 ## Install
 
@@ -37,6 +39,7 @@ A full run needs independent subagents, a way to exercise the mockup and Python 
 3. **Protect existing workflows.** Reject a revision that removes a supported action, changes a business rule, introduces an access barrier or changes the brand without permission.
 4. **Evaluate independently.** One reviewer scores the rubric. Two uncoached testers each get a single version. Another reviewer compares anonymous versions. The coordinator keeps the evidence and makes the decision.
 5. **Start the next round from the best retained version.** Every attempt stays available, including rejected ones. A tie keeps the existing version.
+6. **Review the versions in the conversation.** The [coordinator](plugins/boomer-zoomer/skills/refine-ux/references/review.md) shows one mockup directly or a slider from iteration 0 through every playable revision. Jump to the selected version or inspect a rejected one. If a client lacks inline previews, the coordinator provides a local comparison and links.
 
 The six core principles have 24 criteria, summarized on a 100-point scale. Four more criteria measure fluidity and delight separately, normally out of 8. Craft cannot break a tie or compensate for a lost capability. Agent trials provide hypotheses about usability. Check important decisions with real people.
 

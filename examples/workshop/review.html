@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Workshop review · Boomer Zoomer</title>
+  <style>
+    :root {color-scheme:light dark}
+    body {margin:0 auto;max-width:740px;padding:clamp(10px,3vw,28px)}
+  </style>
+</head>
+<body>
+<div id="bz-review">
+  <style>
+    #bz-review {color-scheme:light dark; color:light-dark(#232a34,#edf0f5); font:14px/1.45 system-ui,sans-serif}
+    #bz-review [hidden] {display:none!important}
+    #bz-review .bz-bar {display:grid; gap:8px; margin:0 0 12px}
+    #bz-review .bz-heading {display:flex; flex-wrap:wrap; align-items:center; gap:5px 12px; padding-inline-end:72px}
+    #bz-review .bz-heading strong {font-size:16px; font-variant-numeric:tabular-nums}
+    #bz-review .bz-heading span {font-size:13px; color:light-dark(#506071,#c6d1de)}
+    #bz-review .bz-track {display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center}
+    #bz-review .bz-track input {width:100%; margin:0; height:38px; accent-color:light-dark(#355eaf,#a8c4ff); cursor:pointer}
+    #bz-review .bz-bar button {font:inherit; font-weight:500; background:light-dark(#f1f4f7,#303740); color:inherit; border:0; border-radius:10px; cursor:pointer; min-width:42px; min-height:38px; padding:5px 12px}
+    #bz-review .bz-bar button:hover {background:light-dark(#e3e9ef,#424c59)}
+    #bz-review .bz-bar button[aria-disabled=true] {opacity:.48; cursor:default}
+    #bz-review .bz-caption {display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; justify-content:space-between}
+    #bz-review .bz-caption button {font-size:13px}
+    @media (pointer:coarse) {#bz-review .bz-bar button,#bz-review .bz-track input {min-height:44px; min-width:44px}}
+  </style>
+  <div class="bz-bar" role="group" aria-label="Review iterations">
+    <div class="bz-heading" aria-live="polite" aria-atomic="true">
+      <strong data-number></strong>
+      <span data-decision></span>
+    </div>
+    <div class="bz-track">
+      <button type="button" data-step="-1" aria-label="Previous iteration">←</button>
+      <input type="range" min="0" step="1" value="0" aria-label="Iteration">
+      <button type="button" data-step="1" aria-label="Next iteration">→</button>
+    </div>
+    <div class="bz-caption">
+      <span data-summary></span>
+      <button type="button" data-retained>Show selected</button>
+    </div>
+  </div>
+  <div data-previews>
+    <section id="orchid-0" data-iteration="0" data-status="Original" data-title="Instructions above the form">
+      <template>
+        <style>
+:host([hidden]){display:none!important}
+:host{display:block;border-radius:14px;overflow:hidden;color-scheme:dark;--base:#17152c;--plum:#302442;--peach:#ffbd99;--ink:#fcf6ff;--soft:#cfc3db;--line:#8a749c}
+*{box-sizing:border-box}
+.workshop{background:var(--base);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0;padding:clamp(14px,5vw,48px)}
+main{margin:auto;max-width:620px}
+header{color:var(--peach);font-weight:650;display:flex;justify-content:space-between;gap:8px}
+header span{color:var(--soft);font-weight:400}
+section{background:var(--plum);border:1px solid var(--line);padding:20px;margin-top:25px;border-radius:14px}
+h1{font-size:21px;font-weight:550;margin:0 0 3px}
+p{color:var(--soft);margin:12px 0}
+details{margin-top:20px}
+summary{cursor:pointer;color:var(--peach)}
+form{margin-top:26px}
+input,button{font:inherit;color:var(--ink);background:var(--base);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px}
+input{width:72px;margin-left:8px}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.6}
+:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+[role=alert]{color:var(--peach)}
+        </style>
+        <div class="workshop">
+<main>
+<header>Orchid House <span>Workshops</span></header>
+<section aria-labelledby="title">
+<h1 id="title">Clay workshop</h1>
+<div>Saturday · 3 pm</div>
+<p>To hold places, enter the number you want to add in the box below. Then select Hold places. To release the places you have held, select Release all.</p>
+<div aria-live="polite" aria-atomic="true" id="counts"></div>
+<details><summary>Details</summary><p>Studio B · Materials included</p></details>
+<form novalidate>
+<label>Places <input type="number" min="1" max="4" step="1" value="1" id="qty" inputmode="numeric"></label>
+<div class="actions"><button>Hold places</button><button type="button" id="release">Release all</button></div>
+<div role="alert" id="error"></div>
+</form>
+<p>This draft stays on this device. No booking is sent.</p>
+</section>
+</main>
+        </div>
+      </template>
+    </section>
+    <section id="orchid-1" data-iteration="1" data-status="Accepted" data-title="Preview the resulting total" hidden data-selected>
+      <template>
+        <style>
+:host([hidden]){display:none!important}
+:host{display:block;border-radius:14px;overflow:hidden;color-scheme:dark;--base:#17152c;--plum:#302442;--peach:#ffbd99;--ink:#fcf6ff;--soft:#cfc3db;--line:#8a749c}
+*{box-sizing:border-box}
+.workshop{background:var(--base);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0;padding:clamp(14px,5vw,48px)}
+main{margin:auto;max-width:510px}
+header{color:var(--peach);font-weight:650;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header span{color:var(--soft);font-weight:400}
+section{background:var(--plum);border:1px solid var(--line);padding:clamp(16px,5vw,28px);padding-bottom:10px;margin-top:22px;border-radius:14px}
+h1{font-size:1.6rem;line-height:1.25;font-weight:650;margin:0 0 4px}
+p{color:var(--soft);margin:0}
+#counts{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:1.15rem;font-weight:580;margin-top:24px;font-variant-numeric:tabular-nums}
+#held{color:var(--peach)}
+#capacity{display:flex;gap:6px;margin:9px 0 26px}
+#capacity span{flex:1;border:1px solid var(--line);background:var(--base);height:9px;border-radius:3px}
+#capacity .filled{background:var(--peach);border-color:var(--peach)}
+.quantity{display:flex;align-items:center;gap:12px;font-weight:600}
+input,button{font:inherit;color:var(--ink);background:var(--base);border:1px solid var(--line);border-radius:8px;min-height:46px;padding:8px 12px}
+input{width:78px;font-weight:500}
+button{cursor:pointer;font-weight:600}
+#hold{background:var(--peach);color:var(--base);border-color:var(--peach)}
+#release{background:transparent}
+button:disabled{cursor:default;opacity:.70}
+#hold.full{background:transparent;color:var(--soft);border-color:var(--line)}
+input::placeholder{color:var(--soft)}
+:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
+.actions{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+.feedback{margin:10px 0 16px;min-height:1.5em;font-variant-numeric:tabular-nums}
+[role=alert]{color:var(--peach);font-weight:550}
+input[aria-invalid=true]{border-color:var(--peach)}
+.note{text-wrap:balance;margin:14px 0 18px;font-size:.94rem}
+details{border-top:1px solid var(--line);padding-top:6px}
+summary{cursor:pointer;color:var(--peach);padding:10px 0;min-height:44px}
+details p{padding:0 0 12px}
+@media(max-width:355px){.feedback{min-height:3em}.actions{grid-template-columns:1fr 1fr;gap:9px}button{padding-inline:4px}}
+@media(max-width:295px){.actions{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){
+ #capacity span{transition:background-color .14s,border-color .14s}
+ button:active:not(:disabled){transform:translateY(1px)}
+}
+        </style>
+        <div class="workshop">
+<main>
+<header>Orchid House <span>Workshops</span></header>
+<section aria-labelledby="title">
+<h1 id="title">Clay workshop</h1>
+<p>Saturday · 3 pm</p>
+<div aria-live="polite" aria-atomic="true" id="counts"><span id="available"></span> <span id="held"></span></div>
+<div id="capacity" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<form novalidate>
+<div class="quantity"><label for="qty">Places</label><input type="number" min="1" max="4" step="1" value="1" id="qty" inputmode="numeric" aria-describedby="preview error"></div>
+<div class="feedback">
+<p id="preview" aria-live="polite"></p>
+<div role="alert" id="error"></div>
+</div>
+<div class="actions"><button id="hold" aria-describedby="preview note">Hold places</button><button type="button" id="release">Release all</button></div>
+</form>
+<p class="note" id="note">Holds stay on this device. No booking is sent.</p>
+<details><summary>Details</summary><p>Studio B · Materials included</p></details>
+</section>
+</main>
+        </div>
+      </template>
+    </section>
+    <section id="orchid-2" data-iteration="2" data-status="Unscored follow-up" data-title="Keep the graphic in sync" hidden>
+      <template>
+        <style>
+:host([hidden]){display:none!important}
+:host{display:block;border-radius:14px;overflow:hidden;color-scheme:dark;--base:#17152c;--plum:#302442;--peach:#ffbd99;--ink:#fcf6ff;--soft:#cfc3db;--line:#8a749c}
+*{box-sizing:border-box}
+.workshop{background:var(--base);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0;padding:clamp(14px,5vw,48px)}
+main{margin:auto;max-width:510px}
+header{color:var(--peach);font-weight:650;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header span{color:var(--soft);font-weight:400}
+section{background:var(--plum);border:1px solid var(--line);padding:clamp(16px,5vw,28px);padding-bottom:10px;margin-top:22px;border-radius:14px}
+h1{font-size:1.6rem;line-height:1.25;font-weight:650;margin:0 0 4px}
+p{color:var(--soft);margin:0}
+#counts{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:1.15rem;font-weight:580;margin-top:24px;font-variant-numeric:tabular-nums}
+#held{color:var(--peach)}
+#capacity{display:flex;gap:6px;margin:9px 0 26px}
+#capacity span{flex:1;border:1px solid var(--line);background:var(--base);height:9px;border-radius:3px}
+#capacity .filled{background:var(--peach);border-color:var(--peach)}
+.quantity{display:flex;align-items:center;gap:12px;font-weight:600}
+input,button{font:inherit;color:var(--ink);background:var(--base);border:1px solid var(--line);border-radius:8px;min-height:46px;padding:8px 12px}
+input{width:78px;font-weight:500}
+button{cursor:pointer;font-weight:600}
+#hold{background:var(--peach);color:var(--base);border-color:var(--peach)}
+#release{background:transparent}
+button:disabled{cursor:default;opacity:.70}
+#hold.full{background:transparent;color:var(--soft);border-color:var(--line)}
+input::placeholder{color:var(--soft)}
+:focus-visible{outline:3px solid var(--peach);outline-offset:3px}
+.actions{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+.feedback{margin:10px 0 16px;min-height:1.5em;font-variant-numeric:tabular-nums}
+[role=alert]{color:var(--peach);font-weight:550}
+input[aria-invalid=true]{border-color:var(--peach)}
+.note{text-wrap:balance;margin:14px 0 18px;font-size:.94rem}
+details{border-top:1px solid var(--line);padding-top:6px}
+summary{cursor:pointer;color:var(--peach);padding:10px 0;min-height:44px}
+details p{padding:0 0 12px}
+@media(max-width:355px){.feedback{min-height:3em}.actions{grid-template-columns:1fr 1fr;gap:9px}button{padding-inline:4px}}
+@media(max-width:295px){.actions{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){
+ button:active:not(:disabled){transform:translateY(1px)}
+}
+        </style>
+        <div class="workshop">
+<main>
+<header>Orchid House <span>Workshops</span></header>
+<section aria-labelledby="title">
+<h1 id="title">Clay workshop</h1>
+<p>Saturday · 3 pm</p>
+<div aria-live="polite" aria-atomic="true" id="counts"><span id="available"></span> <span id="held"></span></div>
+<div id="capacity" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<form novalidate>
+<div class="quantity"><label for="qty">Places</label><input type="number" min="1" max="4" step="1" value="1" id="qty" inputmode="numeric" aria-describedby="preview error"></div>
+<div class="feedback">
+<p id="preview" aria-live="polite"></p>
+<div role="alert" id="error"></div>
+</div>
+<div class="actions"><button id="hold" aria-describedby="preview note">Hold places</button><button type="button" id="release">Release all</button></div>
+</form>
+<p class="note" id="note">Holds stay on this device. No booking is sent.</p>
+<details><summary>Details</summary><p>Studio B · Materials included</p></details>
+</section>
+</main>
+        </div>
+      </template>
+    </section>
+  </div>
+    <script>
+    (() => {
+      const host = document.getElementById('orchid-0');
+      const view = host.attachShadow({mode:'open'});
+      view.append(host.querySelector('template').content.cloneNode(true));
+const field=view.getElementById('qty'), release=view.getElementById('release'), error=view.getElementById('error');
+let held=2;
+function render(){
+ view.getElementById('counts').textContent=(4-held)+' available · '+held+' held';
+ release.disabled=held===0;
+ error.textContent='';
+ field.removeAttribute('aria-invalid');
+ field.value='1';
+}
+function save(n){held=n;render()}
+view.querySelector('form').onsubmit=e=>{
+ e.preventDefault();
+ const n=field.valueAsNumber;
+ if(!Number.isInteger(n)||n<1||n>4-held){
+  error.textContent=held===4?'All four places are held. Release them to start again.':'Choose a whole number from 1 to '+(4-held)+'.';
+  field.setAttribute('aria-invalid','true');field.focus();return;
+ }
+ save(held+n);
+};
+release.onclick=()=>save(0);
+render();
+      // Run the fixture logic locally even when the host disables form submission.
+      const form = view.querySelector('form');
+      const add = form.querySelector('button');
+      add.type = 'button';
+      add.addEventListener('click', form.onsubmit);
+      field.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.isComposing) form.onsubmit(event);
+      });
+    })();
+    </script>
+
+    <script>
+    (() => {
+      const host = document.getElementById('orchid-1');
+      const view = host.attachShadow({mode:'open'});
+      view.append(host.querySelector('template').content.cloneNode(true));
+const field=view.getElementById('qty'), release=view.getElementById('release'), error=view.getElementById('error');
+const hold=view.getElementById('hold'), preview=view.getElementById('preview');
+const capacity=4;
+let held=2;
+function problem(){
+ const left=capacity-held, n=field.valueAsNumber;
+ if(!left)return 'All 4 held. Release all to start over.';
+ if(!Number.isInteger(n)||n<1||n>left){
+  return left===1?'Only 1 left. Enter 1.':'Enter a whole number from 1 to '+left+'.';
+ }
+ return '';
+}
+function predict(){
+ const n=field.valueAsNumber;
+ error.textContent='';
+ field.removeAttribute('aria-invalid');
+ preview.textContent=problem()||(held?'With '+n+' more, you’d hold '+(held+n)+'.':'You’d hold '+n+(n===1?' place.':' places.'));
+}
+function render(){
+ const left=capacity-held;
+ view.getElementById('available').textContent=left+' available';
+ view.getElementById('held').textContent=held+' held';
+ view.querySelectorAll('#capacity span').forEach((bar,i)=>bar.classList.toggle('filled',i>=left));
+ release.disabled=held===0;
+ hold.classList.toggle('full',!left);
+ field.placeholder=left?'':'Full';
+ if(left)field.max=String(left);
+ else field.removeAttribute('max');
+ field.value=left?'1':'';
+ predict();
+}
+function save(n){held=n;render()}
+field.oninput=predict;
+view.querySelector('form').onsubmit=e=>{
+ e.preventDefault();
+ const message=problem();
+ if(message){
+  preview.textContent='';
+  error.textContent=message;
+  field.setAttribute('aria-invalid','true');field.focus();return;
+ }
+ save(held+field.valueAsNumber);
+};
+release.onclick=()=>{save(0);field.focus();field.select()};
+render();
+      // Run the fixture logic locally even when the host disables form submission.
+      const form = view.querySelector('form');
+      const add = form.querySelector('button');
+      add.type = 'button';
+      add.addEventListener('click', form.onsubmit);
+      field.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.isComposing) form.onsubmit(event);
+      });
+    })();
+    </script>
+
+    <script>
+    (() => {
+      const host = document.getElementById('orchid-2');
+      const view = host.attachShadow({mode:'open'});
+      view.append(host.querySelector('template').content.cloneNode(true));
+const field=view.getElementById('qty'), release=view.getElementById('release'), error=view.getElementById('error');
+const hold=view.getElementById('hold'), preview=view.getElementById('preview');
+const capacity=4;
+let held=2;
+function problem(){
+ const left=capacity-held, n=field.valueAsNumber;
+ if(!left)return 'All 4 held. Release all to start over.';
+ if(!Number.isInteger(n)||n<1||n>left){
+  return left===1?'Only 1 left. Enter 1.':'Enter a whole number from 1 to '+left+'.';
+ }
+ return '';
+}
+function predict(){
+ const n=field.valueAsNumber;
+ error.textContent='';
+ field.removeAttribute('aria-invalid');
+ preview.textContent=problem()||(held?'With '+n+' more, you’d hold '+(held+n)+'.':'You’d hold '+n+(n===1?' place.':' places.'));
+}
+function render(){
+ const left=capacity-held;
+ view.getElementById('available').textContent=left+' available';
+ view.getElementById('held').textContent=held+' held';
+ view.querySelectorAll('#capacity span').forEach((bar,i)=>bar.classList.toggle('filled',i>=left));
+ release.disabled=held===0;
+ hold.classList.toggle('full',!left);
+ field.placeholder=left?'':'Full';
+ if(left)field.max=String(left);
+ else field.removeAttribute('max');
+ field.value=left?'1':'';
+ predict();
+}
+function save(n){held=n;render()}
+field.oninput=predict;
+view.querySelector('form').onsubmit=e=>{
+ e.preventDefault();
+ const message=problem();
+ if(message){
+  preview.textContent='';
+  error.textContent=message;
+  field.setAttribute('aria-invalid','true');field.focus();return;
+ }
+ save(held+field.valueAsNumber);
+};
+release.onclick=()=>{save(0);field.focus();field.select()};
+render();
+      // Run the fixture logic locally even when the host disables form submission.
+      const form = view.querySelector('form');
+      const add = form.querySelector('button');
+      add.type = 'button';
+      add.addEventListener('click', form.onsubmit);
+      field.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.isComposing) form.onsubmit(event);
+      });
+    })();
+    </script>
+
+  <script>
+  (() => {
+    const root = document.getElementById('bz-review');
+    const bar = root.querySelector('.bz-bar');
+    const views = Array.from(root.querySelectorAll('[data-previews] > [data-iteration]'));
+    const range = bar.querySelector('input');
+    const steps = bar.querySelectorAll('[data-step]');
+    const best = views.findIndex(view => view.hasAttribute('data-selected'));
+    const jump = bar.querySelector('[data-retained]');
+    bar.hidden = views.length < 2;
+    if (!views.length) return;
+    range.max = String(views.length - 1);
+    jump.hidden = best < 0;
+    if (best >= 0) jump.textContent = 'Selected · ' + views[best].dataset.iteration;
+    function show(index) {
+      const i = Math.min(views.length - 1, Math.max(0, index));
+      const {iteration, status, title} = views[i].dataset;
+      const name = 'Iteration ' + iteration;
+      const decision = [status, i === best ? 'Selected' : ''].filter(Boolean).join(' · ');
+      range.value = String(i);
+      range.setAttribute('aria-valuetext', [name, decision, title].filter(Boolean).join(', '));
+      bar.querySelector('[data-number]').textContent = name;
+      bar.querySelector('[data-decision]').textContent = decision;
+      bar.querySelector('[data-summary]').textContent = title || '';
+      steps[0].setAttribute('aria-disabled', String(i === 0));
+      steps[1].setAttribute('aria-disabled', String(i === views.length - 1));
+      jump.setAttribute('aria-disabled', String(i === best));
+      views.forEach((view, n) => { view.hidden = n !== i; });
+    }
+    function choose(index) {
+      show(index);
+      const iteration = views[range.valueAsNumber].dataset.iteration;
+      window.openai?.setWidgetState?.({modelContent:{viewedIteration:iteration},privateContent:null})?.catch(() => {});
+    }
+    function restore(saved) {
+      const id = saved?.modelContent?.viewedIteration;
+      show(Math.max(0, views.findIndex(view => view.dataset.iteration === id)));
+    }
+    range.addEventListener('input', () => choose(range.valueAsNumber));
+    steps.forEach(button => button.addEventListener('click', () => {
+      if (button.getAttribute('aria-disabled') !== 'true') choose(range.valueAsNumber + Number(button.dataset.step));
+    }));
+    jump.addEventListener('click', () => { if (best >= 0) choose(best); });
+    restore(window.openai?.widgetState);
+    window.addEventListener('openai:set_globals', event => {
+      const globals = event.detail?.globals;
+      if (globals && 'widgetState' in globals) restore(globals.widgetState);
+    });
+  })();
+  </script>
+</div>
+
+</body>
+</html>

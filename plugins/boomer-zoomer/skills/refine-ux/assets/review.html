@@ -1,0 +1,86 @@
+<div id="bz-review">
+  <style>
+    #bz-review {color-scheme:light dark; color:light-dark(#232a34,#edf0f5); font:14px/1.45 system-ui,sans-serif}
+    #bz-review [hidden] {display:none!important}
+    #bz-review .bz-bar {display:grid; gap:8px; margin:0 0 12px}
+    #bz-review .bz-heading {display:flex; flex-wrap:wrap; align-items:center; gap:5px 12px; padding-inline-end:72px}
+    #bz-review .bz-heading strong {font-size:16px; font-variant-numeric:tabular-nums}
+    #bz-review .bz-heading span {font-size:13px; color:light-dark(#506071,#c6d1de)}
+    #bz-review .bz-track {display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center}
+    #bz-review .bz-track input {width:100%; margin:0; height:38px; accent-color:light-dark(#355eaf,#a8c4ff); cursor:pointer}
+    #bz-review .bz-bar button {font:inherit; font-weight:500; background:light-dark(#f1f4f7,#303740); color:inherit; border:0; border-radius:10px; cursor:pointer; min-width:42px; min-height:38px; padding:5px 12px}
+    #bz-review .bz-bar button:hover {background:light-dark(#e3e9ef,#424c59)}
+    #bz-review .bz-bar button[aria-disabled=true] {opacity:.48; cursor:default}
+    #bz-review .bz-caption {display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; justify-content:space-between}
+    #bz-review .bz-caption button {font-size:13px}
+    @media (pointer:coarse) {#bz-review .bz-bar button,#bz-review .bz-track input {min-height:44px; min-width:44px}}
+  </style>
+  <div class="bz-bar" role="group" aria-label="Review iterations">
+    <div class="bz-heading" aria-live="polite" aria-atomic="true">
+      <strong data-number></strong>
+      <span data-decision></span>
+    </div>
+    <div class="bz-track">
+      <button type="button" data-step="-1" aria-label="Previous iteration">←</button>
+      <input type="range" min="0" step="1" value="0" aria-label="Iteration">
+      <button type="button" data-step="1" aria-label="Next iteration">→</button>
+    </div>
+    <div class="bz-caption">
+      <span data-summary></span>
+      <button type="button" data-retained>Show selected</button>
+    </div>
+  </div>
+  <div data-previews>
+    <!-- Insert the ordered iteration sections here. -->
+  </div>
+  <script>
+  (() => {
+    const root = document.getElementById('bz-review');
+    const bar = root.querySelector('.bz-bar');
+    const views = Array.from(root.querySelectorAll('[data-previews] > [data-iteration]'));
+    const range = bar.querySelector('input');
+    const steps = bar.querySelectorAll('[data-step]');
+    const best = views.findIndex(view => view.hasAttribute('data-selected'));
+    const jump = bar.querySelector('[data-retained]');
+    bar.hidden = views.length < 2;
+    if (!views.length) return;
+    range.max = String(views.length - 1);
+    jump.hidden = best < 0;
+    if (best >= 0) jump.textContent = 'Selected · ' + views[best].dataset.iteration;
+    function show(index) {
+      const i = Math.min(views.length - 1, Math.max(0, index));
+      const {iteration, status, title} = views[i].dataset;
+      const name = 'Iteration ' + iteration;
+      const decision = [status, i === best ? 'Selected' : ''].filter(Boolean).join(' · ');
+      range.value = String(i);
+      range.setAttribute('aria-valuetext', [name, decision, title].filter(Boolean).join(', '));
+      bar.querySelector('[data-number]').textContent = name;
+      bar.querySelector('[data-decision]').textContent = decision;
+      bar.querySelector('[data-summary]').textContent = title || '';
+      steps[0].setAttribute('aria-disabled', String(i === 0));
+      steps[1].setAttribute('aria-disabled', String(i === views.length - 1));
+      jump.setAttribute('aria-disabled', String(i === best));
+      views.forEach((view, n) => { view.hidden = n !== i; });
+    }
+    function choose(index) {
+      show(index);
+      const iteration = views[range.valueAsNumber].dataset.iteration;
+      window.openai?.setWidgetState?.({modelContent:{viewedIteration:iteration},privateContent:null})?.catch(() => {});
+    }
+    function restore(saved) {
+      const id = saved?.modelContent?.viewedIteration;
+      show(Math.max(0, views.findIndex(view => view.dataset.iteration === id)));
+    }
+    range.addEventListener('input', () => choose(range.valueAsNumber));
+    steps.forEach(button => button.addEventListener('click', () => {
+      if (button.getAttribute('aria-disabled') !== 'true') choose(range.valueAsNumber + Number(button.dataset.step));
+    }));
+    jump.addEventListener('click', () => { if (best >= 0) choose(best); });
+    restore(window.openai?.widgetState);
+    window.addEventListener('openai:set_globals', event => {
+      const globals = event.detail?.globals;
+      if (globals && 'widgetState' in globals) restore(globals.widgetState);
+    });
+  })();
+  </script>
+</div>

@@ -23,6 +23,8 @@ Act as the nonvoting coordinator. Resolve the target, task, scope, number of att
 
 Prefer a private, isolated working copy with safe sample data. Keep the original, assets and every candidate intact in a new run directory outside product source unless directed otherwise. Preserve working links and identify the selected revision. Change product code only when requested. Avoid real commitments, messages, publication or changes to shared data.
 
+**Prepare the in-session review.** The coordinator records the untouched mockup as iteration 0 before editing. Keep each subsequent playable attempt with its actual number, parent, decision and one short description of the visible change. Use the same task state and viewport across versions when possible. Keep this history out of blind evaluations.
+
 1. **Freeze behavior.** Walk the original. Inventory every in-scope capability, including secondary routes, exceptions, accepted inputs, data effects, saved state, exit, recovery, permissions and required confirmations. For each, record a start, user intent, verifiable outcome and prohibited side effects. Include a clean path, an exception and a return where supported. Preserve what users can accomplish. Steps, layout, controls and order may change. Flag missing capabilities or pre-existing defects separately. Never remove a workflow, invent new business behavior or weaken a safeguard to improve a score.
 2. **Freeze identity.** Preserve the starting theme and brand unless the user authorizes a change. Record the palette, visual roles, modes and typography once. Allow local contrast, focus and hierarchy improvements within that identity. Follow the [designer brief](references/designer.md) for theme boundaries and inputs.
 3. **Freeze evidence.** Follow the [evaluation protocol](references/evaluation.md) and [rubric](references/rubric.md). Fix applicable checks, task conditions, budgets, and any reserved final scenario before editing. Obtain an independent baseline score and a fresh behavioral attempt. Keep capability evidence separate from usability evidence.
@@ -38,4 +40,8 @@ Baseline and final checks are outside the attempt count. If independent evaluati
 
 ## Finish
 
-Recheck the retained version against the original on the reserved task when available. Report every attempt with links to playable versions, checks, core score out of 100, separate craft score out of the applicable 8, behavioral outcomes, blind choice, decision and remaining uncertainty. Include failures and incomplete evidence. Never claim that agent trials prove human usability.
+Recheck the retained version against the original on the reserved task when available.
+
+**Show the mockups in the conversation by default.** Follow [the review instructions](references/review.md) after evaluation or on a review request. Show a single mockup directly. For multiple versions, present one interactive iteration slider starting at 0, with the selected version marked and rejected attempts available. Keep the slider outside the mockups.
+
+Report every attempt with links to playable versions, checks, core score out of 100, separate craft score out of the applicable 8, behavioral outcomes, blind choice, decision and remaining uncertainty. Include failures and incomplete evidence. Never claim that agent trials prove human usability.

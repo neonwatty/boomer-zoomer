@@ -2,6 +2,8 @@
 
 This smoke test used a small fictional event mockup. A returning user had two places on hold and wanted three in total, without sending a booking.
 
+Open the [iteration slider](review.html) locally to try the original (0), the selected revision (1) and the unscored timing fix (2). Every version starts with two places held. Changes stay separate as you switch versions. Reloading the comparison resets the holds. The individual files below use browser storage for the persistence checks.
+
 ## First handoff
 
 **Starting point.** [Original mockup](original.html) · [Return state](before.png)

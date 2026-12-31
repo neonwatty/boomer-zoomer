@@ -10,6 +10,7 @@ The underlying question is whether an agent can find and fix a confusing interac
 - [Seven principles and all 28 scoring anchors](../plugins/boomer-zoomer/skills/refine-ux/references/rubric.md)
 - [Independent evaluation, functional checks and promotion](../plugins/boomer-zoomer/skills/refine-ux/references/evaluation.md)
 - [Instructions for the uncoached tester](../plugins/boomer-zoomer/skills/refine-ux/references/behavioral.md)
+- [How the coordinator presents the iteration history](../plugins/boomer-zoomer/skills/refine-ux/references/review.md)
 
 ## Experiments and interactive sketches
 
@@ -21,6 +22,7 @@ Open the HTML examples in a browser from a local checkout. The sample records ar
 | [Before and after a tap](../examples/comparisons/seatify-ux-prediction.html) | Can a reviewer predict what happens after choosing the right button? |
 | [Blind comparison sketch](../examples/comparisons/ux-comparison-sketch.html) | Which of two ways to move a task feels better? The revealed prediction is scripted. |
 | [Workshop trial](../examples/workshop/README.md) | What should a fresh designer keep and what should it change? |
+| [Workshop iteration slider](../examples/workshop/review.html) | Can you see what changed and try the same action in all three versions? |
 
 The comparison canvas and personal preference collection remain ideas for later work. The plugin does not collect votes or train a model.
 

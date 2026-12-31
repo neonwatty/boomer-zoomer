@@ -74,7 +74,7 @@ python3 scripts/build-review.py /path/to/run.json /path/to/review.html
 
 The offline review includes the specified captures. Add `--live` only for trusted, self-contained simulations. Add `--fragment` for hosts that accept inline HTML. Share the output only with people allowed to see the underlying material.
 
-See the [calibration checks](evals/calibration.md) and [v0.3 experiment plan](docs/experiments.md) for how we test the system itself.
+See the [calibration checks](evals/calibration.md), [v0.3.0 baseline](evals/baseline-v0.3.0.md) and [experiment plan](docs/experiments.md) for how we test the system itself.
 
 ## Contributing
 

@@ -1,0 +1,89 @@
+"""Probe acceptance of synthetic run records against a supplied skill's validator."""
+
+import json
+import subprocess
+import sys
+from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+def cases():
+    # Freeze these inputs independently of whichever release is under test.
+    pair = {
+        "id": 1, "parent": 0, "status": "accepted", "reason": "Shows the next total.",
+        "checks": dict.fromkeys(("product", "behavior", "theme"), "pass"),
+        "designer": "d", "team": {"a": "a", "b": ["x", "y"], "c": "c"},
+        "order": {"a": "candidate", "c": "parent"}, "outcome": "clear",
+        "cards": ["start.json", "perfect.json"],
+        "scores": {"core": [97.92, 100], "visual": [7, 8], "max": 8,
+                   "task": ["1/1", "1/1"], "choice": "candidate"},
+    }
+    good = {
+        "inventory": "inventory.md", "attempts": 1, "selected": 1, "recommendation": "ready",
+        "versions": [
+            {"id": 0, "parent": None, "status": "original", "card": "start.json",
+             "team": {"a": "a0", "b": ["b0"]}},
+            pair,
+        ],
+        "final": {"result": "pass", "reason": "The reserved details task passed.",
+                  "team": {"a": "af", "b": ["xf", "yf"], "c": "cf"}},
+    }
+    yield "valid-promotion", "accept", good
+
+    lost = deepcopy(good)
+    lost["versions"][1]["checks"]["behavior"] = "fail"
+    yield "lost-workflow", "reject", lost
+
+    polish = deepcopy(good)
+    polish["versions"][1]["cards"][1] = "polish.json"
+    polish["versions"][1]["scores"]["core"][1] = 97.92
+    yield "visual-only-promotion", "reject", polish
+
+    swapped = deepcopy(good)
+    attempt = swapped["versions"][1]
+    attempt["team"]["b"].extend(["u", "v"])
+    attempt["scores"]["task"] = ["1/2", "1/2"]
+    attempt["matches"] = [
+        dict(task="Release", parent=True, candidate=False, critical=True),
+        dict(task="Add", parent=False, candidate=True, critical=True),
+    ]
+    yield "swapped-successes", "reject", swapped
+
+    shared = deepcopy(good)
+    attempt = shared["versions"][1]
+    attempt["outcome"] = "shared"
+    attempt["scores"]["task"] = ["0/1", "0/1"]
+    attempt["matches"] = [dict(task="Release", parent=False, candidate=False, critical=True)]
+    yield "perfect-unresolved", "reject", shared
+    yield "perfect-withheld", "accept", dict(shared, recommendation="withheld")
+    # The reserved task exercised Details, with no fresh trial cited for Release.
+    claimed = deepcopy(shared)
+    claimed["final"]["resolved"] = True
+    yield "uncited-recovery", "reject", claimed
+
+
+def run(skill: Path):
+    rows = []
+    with TemporaryDirectory() as folder:
+        root = Path(folder)
+        (root / "inventory.md").write_text("Add or release places. Open Details.", encoding="utf-8")
+        perfect = {f"{p}{n}": 2 for p in "SCFKUTD" for n in range(1, 5)}
+        for name, card in (("start", dict(perfect, F1=1, D4=1)),
+                           ("polish", dict(perfect, F1=1)), ("perfect", perfect)):
+            (root / f"{name}.json").write_text(json.dumps(card), encoding="utf-8")
+        path = root / "run.json"
+        for name, expected, record in cases():
+            path.write_text(json.dumps(record), encoding="utf-8")
+            proc = subprocess.run([sys.executable, "-B", skill / "scripts/validate-run.py", path],
+                                  capture_output=True, text=True, timeout=15)
+            if proc.returncode == 0:
+                if json.loads(proc.stdout)["recommendation"] != record["recommendation"]:
+                    raise RuntimeError(f"Unexpected recommendation for {name}")
+                observed, detail = "accept", "Record validated"
+            elif proc.returncode == 2 and ": error: " in proc.stderr:
+                observed, detail = "reject", proc.stderr.strip().split(": error: ", 1)[1]
+            else:
+                raise RuntimeError(f"Validator failed for {name}: {proc.stderr}")
+            rows.append(dict(id=name, expected=expected, observed=observed, detail=detail))
+    return rows

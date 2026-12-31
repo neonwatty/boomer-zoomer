@@ -2,6 +2,26 @@
 
 Use [the evaluation protocol](../plugins/boomer-zoomer/skills/refine-ux/references/evaluation.md) with disposable local copies of a small interactive flow. Keep these controls and expected outcomes out of reviewer packets. Freeze task, fixture, viewport, action budget, applicable checks and side effects before dispatch. Give each fresh reviewer only their normal packet. Keep these controls outside real attempts and product scores.
 
+## Run the workshop baseline
+
+See the [frozen protocol](workshop.md) and [v0.3.0 observations](baseline-v0.3.0.md). From a full clone with Python 3.12, run the seven offline record controls against a trusted local Git revision. The command uses an archive of that revision and the same workshop fixture every time. It leaves the checkout alone.
+
+```sh
+python3.12 evals/run.py --ref v0.3.0
+```
+
+Add `--out /path/to/new-private-folder` to keep the extracted skill, four HTML controls and results.json outside the repository. The runner exits 0 for agreement, 1 for a mismatch and 2 for a failed positive control. A completed v0.3.0 run has one known mismatch and exits 1. Inspect each rejection reason and exclude unrelated errors. An exception or failed positive control invalidates the comparison.
+
+Optional browser evidence needs Playwright and Chromium. With Chrome already installed, this is a complete local example after exporting the folder above.
+
+```sh
+python3.12 -m venv /tmp/bz-browser
+/tmp/bz-browser/bin/python -m pip install playwright==1.66.1
+/tmp/bz-browser/bin/python evals/workshop.py /path/to/new-private-folder --channel chrome
+```
+
+This creates a new `evidence` directory. Supply the relevant frames to fresh roles as described in the protocol. The coordinator handles dispatch, anonymization, live B actions and interpretation. The CLI never starts a model. CI checks the offline controls, their isolation and the established validator behavior. The open recovery finding is measured separately until resolved. Keep agent votes, browser recordings and unseen workflows out of CI.
+
 ## Keep calibration small and independent
 
 Start with one short fictional workflow and one change at a time. Write down the prediction, observable outcome and failure condition before trying a fix. Use the control table below for development. Put reproducible rules, such as withholding a recommendation after an unresolved critical failure, in the existing unit tests.

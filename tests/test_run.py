@@ -164,11 +164,75 @@ class RunTests(unittest.TestCase):
         self.v["outcome"] = "shared"
         self.check("unresolved shared")
         self.run_data["final"]["resolved"] = True
-        self.check()
+        self.check("recovery evidence")
+        self.add_recovery("Retry", "fresh")
+        self.assertEqual(self.check()["agent_ids"], 12)
         self.run_data["final"]["result"] = "shared"
         self.check("withhold")
         self.run_data["recommendation"] = "withheld"
         self.check()
+
+    def add_recovery(self, task, tester):
+        row = dict(task=task, version=self.run_data["selected"], tester=tester, evidence=tester + ".json")
+        final = self.run_data["final"]
+        final["resolved"] = True
+        final.setdefault("recoveries", []).append(row)
+        self.write(row["evidence"], dict(task=task, tester=tester, version=row["version"],
+                                         unaided=True, protected=True, observed="Original draft restored."))
+        return row
+
+    def test_recovery_requires_specific_independent_proof(self):
+        self.v["outcome"] = "shared"
+        row = self.add_recovery("Retry", "fresh")
+        self.check("task ID")
+        self.v["matches"] = [dict(task="Retry", parent=False, candidate=False, critical=True)]
+        self.v["scores"]["task"] = ["0/1", "0/1"]
+        for changes, error in (
+            (dict(task="Details"), "unknown or duplicate"),
+            (dict(version=0), "selected version"),
+            (dict(tester="x1"), "reused agent"),
+            (dict(tester="xf"), "reused agent"),
+            (dict(evidence="../elsewhere.json"), "evidence file"),
+        ):
+            self.run_data["final"]["recoveries"] = [dict(row, **changes)]
+            self.check(error)
+        self.run_data["final"]["recoveries"] = [row]
+        name = row["evidence"]
+        path = self.directory / name
+        receipt = json.loads(path.read_text())
+        for changes in (dict(task="Other"), dict(tester="another"), dict(version=True)):
+            self.write(name, dict(receipt, **changes))
+            self.check("receipt must match")
+        for changes in (dict(observed=" "), dict(protected=False), dict(unaided=1)):
+            self.write(name, dict(receipt, **changes))
+            self.check("verified recovery")
+        path.write_text('{"task":"Retry","task":"Other"}')
+        self.check("duplicate key")
+        path.write_text("")
+        self.check("empty")
+        path.write_text("garbage")
+        self.check("Expecting value")
+
+    def test_shared_failures_accumulate_even_alongside_a_regression(self):
+        self.v["outcome"] = "shared"
+        self.v["matches"] = [dict(task="Restore", parent=False, candidate=False, critical=True)]
+        self.v["scores"]["task"] = ["0/1", "0/1"]
+        two = attempt(2, 1)
+        two.update(status="rejected", outcome="regression", matches=[
+            dict(task="Edit", parent=True, candidate=False, critical=True),
+            dict(task="Retry", parent=False, candidate=False, critical=True)])
+        two["team"]["b"].extend(["u", "v"])
+        two["scores"]["task"] = ["1/2", "0/2"]
+        self.run_data["versions"].append(two)
+        self.run_data["attempts"] = 2
+        first = self.add_recovery("Restore", "new1")
+        self.check("missing recovery evidence")
+        second = self.add_recovery("Retry", "new2")
+        self.check()
+        second["evidence"] = "./" + first["evidence"]
+        self.check("reused recovery evidence")
+        second["task"] = first["task"]
+        self.check("duplicate recovery task")
 
     def test_perfect_candidate_cannot_mask_a_shared_critical_failure(self):
         self.write("after.json", dict.fromkeys(BASE, 2))

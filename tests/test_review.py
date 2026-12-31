@@ -54,12 +54,71 @@ class ReviewTests(unittest.TestCase):
         self.assertTrue(body.startswith("<!doctype html>"))
         v = data["versions"][1]
         self.assertNotIn("team", v)
+        self.assertNotIn("tasks", data)
+        self.assertNotIn("matches", v)
         self.assertNotIn("designer", v)
         self.assertNotIn("inventory", data)
         self.assertNotIn("cards", v)
         self.assertEqual(v["scores"]["visual"], [8, 7])
         self.assertTrue(v["views"]["hold"]["image"].startswith("data:image/png;base64,"))
         self.assertEqual(v["comparisons"]["0"]["hold"][0]["right"], [9, 35, 55, 4])
+
+    def test_trials_and_frozen_contracts(self):
+        self.run = example("run-record.md")
+        self.assertEqual(self.cli("validate-run.py", "--require-trials").returncode, 0)
+        pair = self.run["versions"][1]["matches"][0]
+        trial = pair["trials"][1]
+        for field, value, error in [
+            ("actions", 5, "budget"), ("extra", 2, "action counts"), ("first", "unknown", "first"),
+            ("prediction", "maybe", "prediction"), ("recovery", "failure", "unaided success"),
+            ("unintended", 1, "failure flags"), ("observed", " ", "observation"),
+        ]:
+            with self.subTest(field=field):
+                previous, trial[field] = trial[field], value
+                self.assertIn(error, self.cli("validate-run.py").stderr)
+                trial[field] = previous
+        pair["critical"] = False
+        self.assertIn("criticality", self.cli("validate-run.py").stderr)
+        pair["critical"] = True
+        pair["task"] = "Other"
+        self.assertIn("contracted task", self.cli("validate-run.py").stderr)
+        del self.run["tasks"]
+        self.assertIn("missing task contracts", self.cli("validate-run.py", "--require-trials").stderr)
+
+    def test_flags_detect_a_new_failure_even_when_both_stop(self):
+        self.run = example("run-record.md")
+        row = self.run["versions"][1]
+        pair = row["matches"][0]
+        pair.update(parent=False, candidate=False)
+        pair["trials"][1]["false_completion"] = True
+        row.update(outcome="shared", status="held")
+        row["scores"]["task"] = ["0/1", "0/1"]
+        self.run.update(selected=0, recommendation="withheld")
+        self.assertIn("new failure flag", self.cli("validate-run.py").stderr)
+        row.update(outcome="regression", status="rejected")
+        self.assertEqual(self.cli("validate-run.py", "--require-trials").returncode, 0)
+
+    def test_unresolved_critical_task_on_retained_parent(self):
+        self.run = example("run-record.md")
+        row = self.run["versions"][1]
+        row.update(status="rejected")
+        row["scores"].update(task=["0/1", "1/1"], choice="parent")
+        row["matches"][0]["parent"] = False
+        self.run["selected"] = 0
+        self.assertIn("retained critical failure", self.cli("validate-run.py").stderr)
+        self.run["recommendation"] = "withheld"
+        self.assertEqual(self.cli("validate-run.py").returncode, 0)
+
+    def test_critical_flags_and_unscored_contracts(self):
+        self.run = example("run-record.md")
+        pair = self.run["versions"][1]["matches"][0]
+        pair["critical"] = self.run["tasks"]["hold"]["critical"] = False
+        pair["trials"][0]["unintended"] = True
+        self.assertIn("require a critical task", self.cli("validate-run.py").stderr)
+        self.run["versions"][1] = dict(id=1, parent=0, status="verification", reason="Recheck.")
+        self.run["selected"] = 0
+        self.run["tasks"]["hold"] = None
+        self.assertIn("invalid task contract", self.cli("validate-run.py").stderr)
 
     def test_live_is_opt_in_and_cannot_break_out_of_data_block(self):
         html = "<script>let x='local preview'</script>"

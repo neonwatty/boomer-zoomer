@@ -59,7 +59,7 @@ def reviewers(record, seen, paired, partial=False):
 
 def check_matches(v, counts, pairs):
     if pairs == 1 and any(counts) and "matches" not in v:
-        return counts[1] < counts[0], False
+        return counts[1] < counts[0], set()
     matches = v.get("matches")
     require(isinstance(matches, list) and len(matches) == pairs,
             "expected one entry in matches for each B pair")
@@ -70,7 +70,7 @@ def check_matches(v, counts, pairs):
     totals = [sum(m[k] for m in matches) for k in ("parent", "candidate")]
     require(counts == totals, "scores.task totals disagree with matches")
     regression = any(m["parent"] and not m["candidate"] for m in matches)
-    shared = any(m["critical"] and not m["parent"] and not m["candidate"] for m in matches)
+    shared = {m["task"] for m in matches if m["critical"] and not m["parent"] and not m["candidate"]}
     return regression, shared
 
 
@@ -153,7 +153,74 @@ def check_attempt(v, root, seen, order, baseline):
         return check_scores(v, root, pairs, baseline)
 
 
-def validate(run, root):
+def check_recoveries(final, failed, selected, seen, root):
+    require(final.get("resolved") is True, "unresolved shared or retained critical failure requires withholding")
+    rows = final.get("recoveries")
+    require(isinstance(rows, list) and rows, "unresolved shared or retained critical failure needs recovery evidence")
+    pending, paths = failed.copy(), set()
+    for row in rows:
+        require(isinstance(row, dict), "expected recovery object")
+        task = row.get("task")
+        require(text(task) and task in pending, "unknown or duplicate recovery task")
+        require(type(row.get("version")) is int and row["version"] == selected,
+                "recovery must test the selected version")
+        register(seen, row.get("tester"))
+        path = evidence(root, row.get("evidence"))
+        require(path not in paths, "reused recovery evidence")
+        receipt = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+        require(isinstance(receipt, dict) and type(receipt.get("version")) is int and
+                all(receipt.get(k) == row[k] for k in ("task", "version", "tester")),
+                "recovery receipt must match task, version and tester")
+        require(receipt.get("unaided") is True and receipt.get("protected") is True and
+                text(receipt.get("observed")), "expected verified recovery and preserved state")
+        pending.remove(task)
+        paths.add(path)
+    require(not pending, f"missing recovery evidence for {sorted(pending)}")
+
+
+def check_contracts(tasks):
+    require(isinstance(tasks, dict) and tasks, "missing task contracts")
+    for key, task in tasks.items():
+        require(text(key) and key == key.strip(), "invalid task ID")
+        require(isinstance(task, dict) and all(text(task.get(k)) for k in
+                ("start", "goal", "success", "protect", "required", "predict")), "invalid task contract")
+        budget = task.get("budget")
+        require(type(budget) is int and budget >= 0, "invalid task budget")
+        require(type(task.get("critical")) is bool, "missing criticality")
+
+
+def check_trials(v, tasks):
+    matches = v.get("matches")
+    require(isinstance(matches, list) and matches, "missing matched trials")
+    require({m["task"] for m in matches} == set(tasks), "expected every contracted task")
+    for m in matches:
+        task = tasks[m["task"]]
+        budget = task["budget"]
+        require(task.get("critical") is m["critical"], "changed task criticality")
+        pair = m.get("trials")
+        require(isinstance(pair, list) and len(pair) == 2, "expected two trials per task")
+        flags = []
+        for side, trial in zip(("parent", "candidate"), pair):
+            require(isinstance(trial, dict) and text(trial.get("observed")), "missing observation")
+            actions, extra = trial.get("actions"), trial.get("extra")
+            require(type(actions) is int and type(extra) is int and 0 <= extra <= actions <= budget,
+                    "invalid action counts or exceeded budget")
+            require(trial.get("first") in (("progress", "detour") if actions else ("N/A",)),
+                    "invalid first action")
+            require(trial.get("prediction") in ("correct", "uncertain", "incorrect", "N/A"),
+                    "invalid prediction")
+            require(trial.get("recovery") in ("success", "failure", "N/A"), "invalid recovery")
+            keys = ("false_completion", "unintended")
+            require(all(type(trial.get(k)) is bool for k in keys), "missing failure flags")
+            flags.append({k for k in keys if trial[k]})
+            require(not flags[-1] or m["critical"], "failure flags require a critical task")
+            require(not m[side] or (not flags[-1] and trial["recovery"] != "failure"),
+                    "failed trial cannot count as unaided success")
+        if flags[1] - flags[0]:
+            require(v.get("outcome") == "regression", "new failure flag requires regression")
+
+
+def validate(run, root, require_trials=False):
     require(isinstance(run, dict), "expected a run object")
     versions, attempts, final = run.get("versions"), run.get("attempts"), run.get("final")
     require(isinstance(versions, list) and versions, "missing versions")
@@ -166,7 +233,10 @@ def validate(run, root):
             "attempts must count every round after 0")
     if not partial or "inventory" in run:
         evidence(root, run.get("inventory"))
-    seen, order, best, shared = set(), [], 0, False
+    tasks = run.get("tasks")
+    if require_trials or "tasks" in run:
+        check_contracts(tasks)
+    seen, order, best, shared = set(), [], 0, set()
     for i, v in enumerate(versions):
         try:
             require(isinstance(v, dict) and type(v.get("id")) is int and v["id"] == i,
@@ -183,8 +253,18 @@ def validate(run, root):
             require(type(v.get("parent")) is int and v["parent"] == best, f"expected parent {best}")
             require(text(v.get("reason")), "missing decision reason")
             require("status" in v, "missing status")
-            shared_match = check_attempt(v, root, seen, order, baseline)
-            shared = shared or shared_match or v.get("outcome") == "shared"
+            failed = check_attempt(v, root, seen, order, baseline) or set()
+            if "scores" in v and tasks:
+                check_trials(v, tasks)
+            elif isinstance(v.get("matches"), list) and any(
+                    isinstance(m, dict) and "trials" in m for m in v["matches"]):
+                raise ValueError("trials need task contracts and scores")
+            if v.get("outcome") == "shared" and not failed:
+                require(run.get("recommendation") != "ready", "unresolved shared failure needs a task ID")
+            shared.update(failed)
+            if "cards" in v and "scores" in v and v["parent"] == run.get("selected"):
+                shared.update(m["task"] for m in v.get("matches", [])
+                              if m["critical"] and not m["parent"])
             if v["status"] == "accepted":
                 require("inventory" in run, "cannot accept without an inventory")
                 best = i
@@ -195,7 +275,8 @@ def validate(run, root):
     require(run.get("recommendation") in ("ready", "withheld"), "invalid recommendation")
     if run["recommendation"] == "ready":
         require(result == "pass", "withhold recommendation until final validation passes")
-        require(not shared or final.get("resolved") is True, "unresolved shared failure requires withholding")
+        if shared or "recoveries" in final:
+            check_recoveries(final, shared, best, seen, root)
     return {"attempts_recorded": len(versions) - 1, "selected": best,
             "recommendation": run["recommendation"], "agent_ids": len(seen)}
 
@@ -203,10 +284,11 @@ def validate(run, root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
+    parser.add_argument("--require-trials", action="store_true", help="require v0.4 task contracts")
     args = parser.parse_args()
     try:
         run = json.loads(args.run.read_text(encoding="utf-8"), object_pairs_hook=unique)
-        print(json.dumps(validate(run, args.run.resolve().parent)))
+        print(json.dumps(validate(run, args.run.resolve().parent, args.require_trials)))
     except (OSError, ValueError) as error:
         parser.error(str(error))
 

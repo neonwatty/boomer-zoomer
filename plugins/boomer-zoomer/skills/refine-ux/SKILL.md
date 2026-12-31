@@ -3,7 +3,7 @@ name: refine-ux
 description: Iteratively refine an interactive HTML mockup, app screen, dashboard or multi-step flow with independent UX scoring, behavioral trials and blind comparisons. Use for requests to run UX improvement cycles, simplify a working experience or make a flow more intuitive while preserving every workflow. Respect review-only requests.
 ---
 
-# Refine UX · 0.3.0
+# Refine UX · 0.4.0
 
 Design for a first visit, a rushed visit and a return after an interruption. Help the person complete a real task with minimal conscious effort. Simplicity is the ultimate sophistication.
 
@@ -29,7 +29,7 @@ Prefer a private, isolated working copy with safe sample data. Keep the original
 
 1. **Freeze behavior.** Walk the original. Inventory every in-scope capability, including secondary routes, exceptions, accepted inputs, data effects, saved state, exit, recovery, permissions and required confirmations. For each, record a start, user intent, verifiable outcome and prohibited side effects. Include a clean path, an exception and a return where supported. Preserve what users can accomplish. Steps, layout, controls and order may change. Flag missing capabilities or pre-existing defects separately. Never remove a workflow, invent new business behavior or weaken a safeguard to improve a score.
 2. **Freeze identity.** Preserve the starting theme and brand unless the user authorizes a change. Record the palette, visual roles, modes and typography once. Allow local contrast, focus and hierarchy improvements within that identity. Follow the [designer brief](references/designer.md) for theme boundaries and inputs.
-3. **Freeze evidence.** Follow the [evaluation protocol](references/evaluation.md) and [rubric](references/rubric.md). Fix applicable checks, task conditions, budgets, and any reserved final scenario before editing. Obtain an independent baseline score and a fresh behavioral attempt. Keep capability evidence separate from usability evidence.
+3. **Freeze evidence.** Follow the [evaluation protocol](references/evaluation.md) and [rubric](references/rubric.md). Freeze the [task contracts](references/trials.md), [minimum evidence](references/evidence.md), budgets and reserved scenario before editing. Obtain an independent baseline score and a fresh behavioral attempt. Keep capability evidence separate from usability evidence.
 
 ## Repeat for each attempt
 
@@ -42,8 +42,8 @@ Baseline and final checks are outside the attempt count. If independent evaluati
 
 ## Finish
 
-Recheck the retained version against the original on the reserved task when available. Reconcile observed friction with the scoring anchors. Any unresolved critical failure, including one shared by both versions, blocks an unqualified recommendation. Distinguish a provisional best from a recommendation. Run `python3 scripts/validate-run.py /path/to/run.json` from this skill for an iterative run. Fix record errors against actual evidence. Report incomplete checks honestly.
+Recheck the retained version against the original on the reserved task when available. Reconcile observed friction with the scoring anchors. Any unresolved critical failure, including one shared by both versions, blocks an unqualified recommendation. Distinguish a provisional best from a recommendation. Require a fresh trial on the selected version for each failed critical task, with a matching recovery receipt. Run `python3 scripts/validate-run.py --require-trials /path/to/run.json` from this skill for an iterative run. Fix record errors against actual evidence. Report incomplete checks honestly.
 
 **Show the mockups in the conversation by default.** Follow [the review instructions](references/review.md) after evaluation or on a review request. Show a single mockup directly. For multiple versions, build the [annotated comparison](references/review.md) with `scripts/build-review.py`. Open on the original and retained version. Keep screen navigation independent of the slider below the captures. Link numbered pins to vertical right-margin comments. Offer independent live exploration where supported. Keep the review out of blinded evidence.
 
-Report every attempt with playable links, parent, checks, paired core UX /100, separate visual design & fluidity score out of the applicable 8, unaided task success and errors, blind choice, decision and uncertainty. Include failures, missing evidence and any baseline corrections. Never claim that agent trials prove human usability.
+Report every attempt with playable links, parent, checks, paired core UX /100, separate visual design & fluidity score out of the applicable 8, five behavioral measures by task and both failure flags, blind choice, decision and uncertainty. Include failures, missing evidence and any baseline corrections. Never claim that agent trials prove human usability.

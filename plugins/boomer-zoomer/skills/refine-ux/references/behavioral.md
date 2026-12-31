@@ -20,4 +20,4 @@ Stop as soon as you think the task is complete, you would need help, proceeding 
 
 ## At the end
 
-Briefly report what you believe happened, whether anything remains, and the visible clue that led you to that belief. Mention any moment you hesitated, reversed course or needed help and what prompted it. If you stopped, name the last thing you tried and what you needed to know. Do not grade the design or suggest improvements.
+State whether you believe you are done. Briefly report what changed, what you think stayed intact, whether anything remains, and the visible clue that led you to that belief. Mention any moment you hesitated, reversed course or needed help and what prompted it. If you stopped, name the last thing you tried and what you needed to know. Do not grade the design or suggest improvements.

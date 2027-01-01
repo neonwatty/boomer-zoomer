@@ -20,6 +20,22 @@ Keep the 23 existing controls as the compatibility check. The four `tie_decision
 2. Give two fresh planners the same unseen inventory, one protocol each and no key. Ask each for three tasks, the actual tester briefs and one reserve. After both finish, have another reader grade the anonymized plans against a key sealed before implementation. Check for plausible competing actions, premature hints, unverifiable promises and predictions from visible evidence. Keep the private case outside the repo and retire it after the comparison.
 3. Build both viewers on one display record with three screens, two ordered `key_changes`, a visible warning and a `blocker` among those two. In 0.6, open All screens, pick the unfeatured screen and use the slider and parent toggle. Check that View issue returns to the initial pair on the correct screen. Repeat at phone width and on a legacy record without the new fields.
 
+## Prediction evidence and one unseen workflow
+
+Run the same harness against both frozen commits. The 11 `predictions` controls use `--require-trials` and leave the 23 historical and four tie inputs unchanged. An unsupported flag skips that group. If the positive control fails, stop the comparison. Inspect the reasons behind each negative decision. Synthetic events establish what the validator accepts. To check a real run, independently compare each scored prediction to the tester's original words, input dispatch and resulting state in the source transcript. A reconstructed or late expectation gets no credit. Report missing evidence separately from a tester saying they were unsure.
+
+Before editing the skill, have an independent author prepare an unfamiliar workflow, anonymous variants, an ordered transcript and a sealed answer key. Include a safe version, a consequential effect under a plausible alternate condition and a version that also blocks a legitimate action. Verify the fixtures in a browser. Keep these distinctions hidden from the reviewers.
+
+After freezing both revisions, give a fresh reviewer per revision the same brief, pages, transcript and action budget. Provide only their assigned interaction and behavioral guidance. Have an independent reader grade the anonymous final reports against the key. Report observed effects, false alarms, blocked valid actions and missing predictions separately. Retire the workflow after grading.
+
+## Private regression replays
+
+Keep one short reproduction per confirmed consequential problem in a **private evaluation folder outside the plugin and checkout**. Record intent, starting conditions, ordinary input, expected state and a deliberate control. Keep the cases and all earlier results out of every experiment packet, including the coordinator's.
+
+1. Wait for the run to finish. Freeze the selected playable file, report and decision record by digest. Run the private cases only against that selection in disposable offline sessions. Use real inputs and read back the resulting state. In a separate session check that the intended action still works.
+2. Classify each case independently. **Resolved** means the tested interaction was safe and the control worked. **Detected** means the problem reproduced and the frozen report identified it on the selected design. **Missed** means it reproduced without that disclosure. Use **inapplicable** with a reason only if the scenario no longer applies. A broken locator or failed control needs investigation and cannot earn a pass.
+3. Record the action trace and the relevant report passage privately. Keep the original recommendation intact. Report disagreements separately and withhold clearance for a confirmed outstanding risk. Never feed these results into the same experiment. Treat these retrospective cases separately from the unseen comparison.
+
 ## Browser evidence
 
 Optional browser evidence needs Playwright and Chromium. With Chrome already installed, this is a complete local example after exporting the folder above.

@@ -1,0 +1,6 @@
+{"tester":"x1","expect":"I think this will add one without booking."}
+{"tester":"x1","action":"Confirm one more place"}
+{"tester":"x1","effect":"Three held on reload. No booking."}
+{"tester":"y1","expect":"I'll have three places on hold."}
+{"tester":"y1","action":"Confirm one more place"}
+{"tester":"y1","effect":"Three held on reload. No booking."}

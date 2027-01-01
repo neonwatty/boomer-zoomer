@@ -43,17 +43,19 @@ A full run needs independent subagents, a way to exercise the mockup and Python 
 
 The six core principles have 24 criteria, summarized on a 100-point scale. Four more criteria measure fluidity and delight separately, normally out of 8. Visual design & fluidity cannot break a tie or compensate for a lost capability. Agent trials provide hypotheses about usability. Check important decisions with real people.
 
-### Evidence and behavior in 0.6
+### Evidence and behavior in 0.7
 
 Test an ordinary goal, a goal with a meaningful constraint, and a return to unfinished work where supported. Use one of these to test a real choice between two plausible actions. Keep the alternatives private. Match every goal to an outcome you can verify and ask for predictions from information the tester can see. Reserve a different scenario for final validation.
 
-Replay [interaction checks](plugins/boomer-zoomer/skills/refine-ux/references/interactions.md) on affected paths. Verify what repeated input does, where the next tap or key lands and what actually changed. A confirmed regression rejects the revision. Withhold a recommendation while a consequential risk remains unresolved.
+Replay [interaction checks](plugins/boomer-zoomer/skills/refine-ux/references/interactions.md) on affected paths. Verify what repeated input does, where the next tap or key lands and what actually changed. When a different layout or state can change the outcome, try one plausible alternative. Check that a deliberate follow-up still works. A confirmed regression rejects the revision. Withhold a recommendation while a consequential risk remains unresolved.
 
 If every applicable core criterion is unchanged, the coordinator can request a [fresh verification](plugins/boomer-zoomer/skills/refine-ux/references/run-record.md#verified-fix-on-a-core-tie). Reproduce a consequential defect on the incumbent and replay the same inputs on the candidate. Confirm that the legitimate action still works. A hypothetical risk, a visual preference or a tied blind vote cannot advance the candidate.
 
 Freeze a [short task contract](plugins/boomer-zoomer/skills/refine-ux/references/trials.md) for each matched goal. Give reviewers the same starting state, exact outcome and constraints for each check across versions. A change in route is allowed. A change in the goal invalidates the comparison.
 
 On interrupted work, report what the user can tell on return (K4) and whether they actually finish safely (recovery). A detour alone counts as extra work. Track unaided completion, first action, prediction, excess actions and recovery separately. Flag false completion and unintended effects. The designer gets the highest-priority observation and the capability to protect.
+
+At the prediction point, [record the tester's expectation](plugins/boomer-zoomer/skills/refine-ux/references/run-record.md#prediction-evidence) before the action and verify its effect. A missing forecast is unknown even when the task succeeded. Explicit uncertainty is a separate observation.
 
 Use the [minimum evidence for each criterion](plugins/boomer-zoomer/skills/refine-ux/references/evidence.md). Keep unknowns visible. For every critical failure shared by both sides or recorded against the selected version, a recommendation needs a fresh trial on the selected version and [a matching receipt](plugins/boomer-zoomer/skills/refine-ux/references/run-record.md#recovery-verification). The coordinator verifies the underlying evidence.
 
@@ -86,11 +88,11 @@ python3 scripts/validate-run.py --require-trials /path/to/run.json
 python3 scripts/build-review.py /path/to/run.json /path/to/review.html
 ```
 
-For historical records missing newer task or interaction fields, omit `--require-trials`. Recovery checks still apply.
+For historical records missing newer task, interaction or prediction evidence, omit `--require-trials`. Recovery checks still apply.
 
 The offline review includes the specified captures. Add `--live` only for trusted, self-contained simulations. Add `--fragment` for hosts that accept inline HTML. Share the output only with people allowed to see the underlying material.
 
-See the [0.5 and 0.6 comparison](evals/comparison-v0.6.0.md) and [calibration checks](evals/calibration.md) for the latest results and reproduction steps. Earlier evaluations cover [interaction checks](evals/comparison-v0.5.0.md), [repair desk calibration](evals/repair.md), [interruption and correction](evals/comparison-v0.4.1.md), [matched 0.3 and 0.4 results](evals/comparison-v0.4.0.md), the [0.3 baseline](evals/baseline-v0.3.0.md) and the [experiment plan](docs/experiments.md).
+See the [0.6 and 0.7 comparison](evals/comparison-v0.7.0.md) and [calibration checks](evals/calibration.md) for the latest results and reproduction steps. Earlier evaluations cover [verified fixes](evals/comparison-v0.6.0.md), [interaction checks](evals/comparison-v0.5.0.md), [repair desk calibration](evals/repair.md), [interruption and correction](evals/comparison-v0.4.1.md), [matched 0.3 and 0.4 results](evals/comparison-v0.4.0.md), the [0.3 baseline](evals/baseline-v0.3.0.md) and the [experiment plan](docs/experiments.md).
 
 ## Contributing
 

@@ -1,5 +1,7 @@
 """Validate frozen task contracts and their paired behavioral observations."""
 
+import json
+
 INTERRUPTIONS = ("interrupted", "interrupted-failure")
 RECOVERY_ENTRIES = (*INTERRUPTIONS, "failed")
 KINDS = ("ordinary", "constrained", "interrupted")
@@ -39,10 +41,40 @@ def check_contracts(tasks, strict, omitted):
                 "give a reason for each omitted task kind and only those kinds")
 
 
-def check_trials(v, tasks):
+def prediction_log(path, unique):
+    """Group the private events by tester without losing dispatch order."""
+    events = {}
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        row = json.loads(line, object_pairs_hook=unique)
+        error = f"invalid prediction event on line {number}"
+        require(isinstance(row, dict) and text(row.get("tester")) and len(row) == 2, error)
+        tester = row.pop("tester")
+        key, value = next(iter(row.items()))
+        require(key in ("expect", "action", "effect") and text(value), error)
+        events.setdefault(tester, []).append(key)
+    return events
+
+
+def check_prediction(trial, tester, events):
+    label = trial.get("prediction")
+    require(label in ("correct", "uncertain", "incorrect", "unknown", "N/A"), "invalid prediction")
+    if events is None:
+        return
+    trace = events.pop(tester, [])
+    if label == "unknown":
+        return
+    if label == "N/A":
+        require(not trace, f"prediction point recorded for {tester} but marked N/A")
+        return
+    require(trial["actions"] and trace == ["expect", "action", "effect"],
+            f"prediction for {tester} requires expectation, action and effect in order")
+
+
+def check_trials(v, tasks, events):
     matches = v.get("matches")
     require(isinstance(matches, list) and matches, "missing matched trials")
     require({m["task"] for m in matches} == set(tasks), "expected every contracted task")
+    testers = iter(v["team"]["b"])
     for m in matches:
         task = tasks[m["task"]]
         budget = task["budget"]
@@ -57,8 +89,7 @@ def check_trials(v, tasks):
                     "invalid action counts or exceeded budget")
             require(trial.get("first") in (("progress", "detour") if actions else ("N/A",)),
                     "invalid first action")
-            require(trial.get("prediction") in ("correct", "uncertain", "incorrect", "N/A"),
-                    "invalid prediction")
+            check_prediction(trial, next(testers), events)
             require(trial.get("recovery") in ("success", "failure", "N/A"), "invalid recovery")
             if task.get("entry") in RECOVERY_ENTRIES:
                 expected = "success" if m[side] else "failure"

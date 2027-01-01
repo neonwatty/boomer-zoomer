@@ -34,7 +34,7 @@ The helper validates cards, checks matching exclusions and computes Core UX and 
 
 ### B · Uncoached behavioral tester
 
-Send [behavioral.md](behavioral.md) with only the assigned situation, ordinary goal, starting screen and limit. Omit these notes, source, future screens, rubric and alternative version. Use identical conditions and reset data. At frozen prediction points, request the expected result of the tester's own proposed action before executing it. Never name the intended control.
+Send [behavioral.md](behavioral.md) with only the assigned situation, ordinary goal, starting screen and limit. Omit these notes, source, future screens, rubric and alternative version. Use identical conditions and reset data. At the frozen prediction point, request the expected result of the tester's own proposed action. Save their exact reply in the [private prediction log](run-record.md#prediction-evidence) before executing it. Never name the intended control. If the reply is missing or late, keep the task outcome and report the prediction as `unknown`.
 
 Choose **New here**, **In a hurry** or **Back after a break** to suit the risk. Fix an interaction allowance from the verified ordinary path plus room for exploration. Count a completed field entry as one action. Use the same counting rule for both versions. For an interruption, start a new tester at a fixed milestone with only the resumed interface and original goal.
 

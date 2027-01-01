@@ -40,17 +40,21 @@ def measure(ref, output):
     for key, html in variants().items():
         (output / f"{key}.html").write_text(html, encoding="utf-8")
     rows = gates.run(output / "skill")
-    decisions = gates.run(output / "skill", ties=True)
-    result = {"revision": revision, "fixture": FIXTURE, "controls": rows, "tie_decisions": decisions}
+    decisions = gates.run(output / "skill", "ties")
+    predictions = gates.run(output / "skill", "predictions")
+    result = {"revision": revision, "fixture": FIXTURE, "controls": rows,
+              "tie_decisions": decisions, "predictions": predictions}
     (output / "results.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(revision)
-    for row in rows + decisions:
+    for row in rows + decisions + predictions:
         match = row["expected"] == row["observed"]
         print("OK" if match else "MISS", row["id"], row["expected"], row["observed"], row["detail"])
     if any(r["expected"] == "accept" and r["observed"] != "accept" for r in rows):
         print("INVALID: a positive control failed. Check record compatibility before comparing results.")
         return 2
-    return int(any(r["expected"] != r["observed"] for r in rows + decisions))
+    if not predictions:
+        print("SKIP prediction evidence (this revision lacks --require-trials)")
+    return int(any(r["expected"] != r["observed"] for r in rows + decisions + predictions))
 
 
 def main():

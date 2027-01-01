@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 from score import compare, read_card, summarize
-from trial_checks import INTERRUPTIONS, check_contracts, check_trials, require, text
+from trial_checks import INTERRUPTIONS, check_contracts, check_trials, prediction_log, require, text
 
 
 INTERACTIONS = ("repeat", "target", "scope")
@@ -221,6 +221,10 @@ def validate(run, root, require_trials=False):
             "attempts must count every round after 0")
     if not partial or "inventory" in run:
         evidence(root, run.get("inventory"))
+    # Historical verified ties required task contracts before prediction logs existed.
+    events = {} if require_trials else None
+    if "predictions" in run:
+        events = prediction_log(evidence(root, run["predictions"]), unique)
     require_trials = require_trials or any(isinstance(v, dict) and "fix" in v for v in versions)
     tasks = run.get("tasks")
     if require_trials or "tasks" in run:
@@ -248,7 +252,7 @@ def validate(run, root, require_trials=False):
             require("status" in v, "missing status")
             failed = check_attempt(v, root, seen, order, baseline, require_trials) or set()
             if "scores" in v and tasks:
-                check_trials(v, tasks)
+                check_trials(v, tasks, events)
             elif isinstance(v.get("matches"), list) and any(
                     isinstance(m, dict) and "trials" in m for m in v["matches"]):
                 raise ValueError("trials need task contracts and scores")
@@ -265,6 +269,7 @@ def validate(run, root, require_trials=False):
                 best = i
         except (OSError, ValueError) as error:
             raise ValueError(f"iteration {i}: {error}") from error
+    require(not events, "unmatched prediction tester")
     require(type(run.get("selected")) is int and run["selected"] == best, f"expected selected {best}")
     reviewers(final, seen, bool(best), partial=partial or result == "unavailable")
     require(run.get("recommendation") in ("ready", "withheld"), "invalid recommendation")
@@ -281,7 +286,7 @@ def validate(run, root, require_trials=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
-    parser.add_argument("--require-trials", action="store_true", help="require task contracts and interaction checks")
+    parser.add_argument("--require-trials", action="store_true", help="require contracts, checks and prediction evidence")
     args = parser.parse_args()
     try:
         run = json.loads(args.run.read_text(encoding="utf-8"), object_pairs_hook=unique)

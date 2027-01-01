@@ -4,12 +4,13 @@ Keep one `run.json` beside the evidence. Run `python3 scripts/validate-run.py --
 
 ## Example decision record
 
-This synthetic example is runnable beside copies of the workshop sample's `original.json`, `candidate.json` and `README.md`. The latter describes the existing capabilities. Use real evidence files and real agent IDs in a run. All evidence paths are relative to the run directory and must stay inside it.
+This synthetic example is runnable beside copies of the workshop sample's `original.json`, `candidate.json`, `README.md` and `predictions.jsonl`. Use real evidence files and real agent IDs in a run. All evidence paths are relative to the run directory and must stay inside it.
 
 ```json
 {
   "title": "Workshop holds", "attempts": 1, "selected": 1,
   "inventory": "README.md", "recommendation": "ready",
+  "predictions": "predictions.jsonl",
   "omitted": {
     "constrained": "This single-field fixture has one quantity with no other editable holds.",
     "interrupted": "The fixture has no unfinished draft to resume."
@@ -53,6 +54,18 @@ This synthetic example is runnable beside copies of the workshop sample's `origi
             "team": {"a": "af", "b": ["xf", "yf"], "c": "cf"}}
 }
 ```
+
+## Prediction evidence
+
+Append to one private JSON Lines file as each tester reaches the frozen decision. Use their exact ID from `team.b`. Capture the tester’s own words **before** dispatching input, then the input and its verified effect. Testers may interleave. Keep the original transcript for an independent check. For example, the first tester above contributes three lines.
+
+```jsonl
+{"tester":"x1","expect":"I think this will add one without booking."}
+{"tester":"x1","action":"Confirm one more place"}
+{"tester":"x1","effect":"Three held on reload. No booking."}
+```
+
+Require this sequence for `correct`, `incorrect` and `uncertain`. Compare the meaning yourself. The validator checks identity, order and nonempty evidence for each matched trial. It cannot establish authenticity or judge the words. Never infer a forecast from success or reconstruct it afterward. If evidence is incomplete, use `unknown` and explain the gap in `observed`. Use `N/A` only for an unreached or inapplicable decision, with a reason and no prediction events. Omit the file reference when there are no events. Keep baseline and reserved results separate.
 
 ## Recording decisions
 

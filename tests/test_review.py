@@ -27,7 +27,7 @@ class ReviewTests(unittest.TestCase):
         self.source = self.root / "run.json"
         self.output = self.root / "review.html"
         self.run = example("review.md")
-        for name in ("README.md", "before.png", "revision.png", "original.json", "candidate.json"):
+        for name in ("README.md", "before.png", "revision.png", "original.json", "candidate.json", "predictions.jsonl"):
             shutil.copyfile(SAMPLES / name, self.root / name)
         self.original, self.candidate = self.run["versions"]
 
@@ -56,6 +56,7 @@ class ReviewTests(unittest.TestCase):
         v = data["versions"][1]
         self.assertNotIn("team", v)
         self.assertNotIn("tasks", data)
+        self.assertNotIn("predictions", data)
         self.assertNotIn("matches", v)
         self.assertNotIn("designer", v)
         self.assertNotIn("inventory", data)
@@ -63,6 +64,15 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(v["scores"]["visual"], [8, 7])
         self.assertTrue(v["views"]["hold"]["image"].startswith("data:image/png;base64,"))
         self.assertEqual(v["comparisons"]["0"]["hold"][0]["right"], [9, 35, 55, 4])
+
+    def test_missing_and_unmatched_predictions(self):
+        self.run = example("run-record.md")
+        log = self.run.pop("predictions")
+        self.assertEqual(self.cli("validate-run.py").returncode, 0)
+        self.assertIn("prediction", self.cli("validate-run.py", "--require-trials").stderr)
+        self.run["predictions"] = log
+        self.run["versions"][1]["matches"][0]["trials"][0]["prediction"] = "N/A"
+        self.assertIn("marked N/A", self.cli("validate-run.py").stderr)
 
     def test_trials_and_frozen_contracts(self):
         self.run = example("run-record.md")
@@ -118,8 +128,9 @@ class ReviewTests(unittest.TestCase):
         for kind, entry in (("constrained", "ordinary"), ("interrupted", "interrupted")):
             self.run["tasks"][kind] = dict(self.run["tasks"]["hold"], kind=kind, entry=entry)
             pair = deepcopy(row["matches"][0])
-            if kind == "interrupted":
-                for trial in pair["trials"]:
+            for trial in pair["trials"]:
+                trial["prediction"] = "unknown"
+                if kind == "interrupted":
                     trial["recovery"] = "success"
             row["matches"].append(dict(pair, task=kind))
             row["team"]["b"].extend([kind + "-p", kind + "-c"])
@@ -130,6 +141,8 @@ class ReviewTests(unittest.TestCase):
         self.run.update(selected=0, recommendation="withheld")
         row["status"] = "held"
         row["checks"]["target"] = "missing"
+        self.assertIn("unmatched prediction tester", self.cli("validate-run.py", "--require-trials").stderr)
+        del self.run["predictions"]
         self.assertEqual(self.cli("validate-run.py", "--require-trials").returncode, 0)
         row["checks"]["scope"] = "fail"
         self.assertIn("status rejected", self.cli("validate-run.py", "--require-trials").stderr)

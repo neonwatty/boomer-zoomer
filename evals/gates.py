@@ -157,12 +157,48 @@ def tie_cases():
     yield "unverified-tie", "reject", unverified
 
 
-def run(skill: Path, *, ties=False):
+def prediction_cases(root):
+    # Hold goal, completion, cards and decision fixed. Only the forecast evidence varies.
+    source = next(record for name, _, record in cases() if name == "documented-pair")
+    source["tasks"]["add"].update(kind="ordinary", entry="ordinary", probe="Check the stored total.")
+    source["omitted"] = dict(constrained="No alternative route.", interrupted="No saved draft.")
+    for version in source["versions"]:
+        version.setdefault("checks", {}).update(repeat="pass", target="pass", scope="pass")
+    correct = {"expect": "I will have three places."}
+    action = {"action": "Hold one more"}
+    effect = {"effect": "Three places held, no booking."}
+    for name, expected, label, events in (
+        ("supported", "accept", "correct", [correct, action, effect]),
+        ("wrong-forecast", "accept", "incorrect", [{"expect": "A booking."}, action, effect]),
+        ("explicit-doubt", "accept", "uncertain", [{"expect": "Unsure."}, action, effect]),
+        ("unrecorded", "accept", "unknown", [action, effect]),
+        ("unreached", "accept", "N/A", []),
+        ("default-correct", "reject", "correct", [action, effect]),
+        ("default-incorrect", "reject", "incorrect", [action, effect]),
+        ("assumed-doubt", "reject", "uncertain", [action, effect]),
+        ("wrong-tester", "reject", "correct", [dict(correct, tester="z"), action, effect]),
+        ("after-action", "reject", "correct", [action, correct, effect]),
+        ("missing-effect", "reject", "correct", [correct, action]),
+    ):
+        record = deepcopy(source)
+        trial = record["versions"][1]["matches"][0]["trials"][1]
+        trial["prediction"] = label
+        if label == "N/A":
+            trial["observed"] = "The alternative path saved three directly without confirmation."
+        log = [dict(tester="x", **item) for item in (correct, action, effect)]
+        log.extend({"tester": "y", **item} for item in events)
+        record["predictions"] = "predictions.jsonl"
+        (root / "predictions.jsonl").write_text("".join(json.dumps(row) + "\n" for row in log),
+                                               encoding="utf-8")
+        yield name, expected, record
+
+
+def run(skill: Path, suite="controls"):
     rows = []
     with TemporaryDirectory() as folder:
         root = Path(folder)
         inventory = "Add or release places. Open Details."
-        if ties:
+        if suite == "ties":
             inventory = "Finish either repair independently. Issue one pickup ticket per repair."
             fix = dict(parent=0, candidate=1, check="repeat", verifier="replay", confirmed=True,
                        input="Tap Finish twice 80 ms apart for the blue bike.",
@@ -178,9 +214,11 @@ def run(skill: Path, *, ties=False):
                        observed="No holds persisted after reload. No booking was sent.")
         (root / "receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
         path = root / "run.json"
-        for name, expected, record in (tie_cases() if ties else cases()):
+        records = {"controls": cases(), "ties": tie_cases(), "predictions": prediction_cases(root)}
+        extra = ["--require-trials"] if suite == "predictions" else []
+        for name, expected, record in records[suite]:
             path.write_text(json.dumps(record), encoding="utf-8")
-            proc = subprocess.run([sys.executable, "-B", skill / "scripts/validate-run.py", path],
+            proc = subprocess.run([sys.executable, "-B", skill / "scripts/validate-run.py", path, *extra],
                                   capture_output=True, text=True, timeout=15)
             if proc.returncode == 0:
                 if json.loads(proc.stdout)["recommendation"] != record["recommendation"]:
@@ -188,6 +226,10 @@ def run(skill: Path, *, ties=False):
                 observed, detail = "accept", "Record validated"
             elif proc.returncode == 2 and ": error: " in proc.stderr:
                 observed, detail = "reject", proc.stderr.strip().split(": error: ", 1)[1]
+                if suite == "predictions" and name == "supported":
+                    if "unrecognized arguments: --require-trials" in detail:
+                        return []
+                    raise RuntimeError(f"Invalid prediction comparison, positive control failed: {detail}")
             else:
                 raise RuntimeError(f"Validator failed for {name}: {proc.stderr}")
             rows.append(dict(id=name, expected=expected, observed=observed, detail=detail))

@@ -30,7 +30,7 @@ Use the same counting convention on both sides. Count each intentional activatio
 | --- | --- |
 | Unaided completion | True only if the full goal and protected state are verified without help within budget. An invalid trial is replaced. Missing verification stays incomplete |
 | First action | `progress` for any credible step toward the goal, including a necessary lookup. `detour` for an unrelated or unnecessary step. `N/A` if no action was taken |
-| Prediction | At the frozen point, compare the expectation stated before activation with the actual effect. Use `correct`, `uncertain` for a guess or conflicting expectations, or `incorrect` for a wrong forecast. Use `N/A` if not reached or inapplicable |
+| Prediction | At the frozen point compare the [recorded expectation](run-record.md#prediction-evidence) to the verified effect. Use `correct`, `incorrect` or `uncertain` for an explicit guess or doubt. Missing, late or unverifiable evidence is `unknown`. Reserve `N/A` for a point that was never reached or did not apply |
 | Excess actions | Count avoidable taps, entries or detours in the trace. Include opening and closing an unnecessary panel. Protect useful exploration, required safeguards and necessary corrections. Never subtract a fixed click target from every path |
 | Recovery | For an error or interruption, including one already present at entry, record `success` if the original task ends in verified unaided completion and `failure` if it fails. Use `N/A` only if neither occurred |
 
@@ -40,4 +40,4 @@ A navigation detour alone costs excess actions, including the way back. Getting 
 
 Flag **false completion** when the tester claims success contradicted by verified state. Flag **unintended effects** for changes outside the contract, even if corrected later. Either flag precludes unaided success. Include tasks risking protected state or false completion among the critical tasks. A new flag is a regression. Treat a shared critical failure under the [recovery rules](run-record.md). A missing observation for a required check is a gap, never a convenient N/A. Hold for evidence or rerun an invalid trial with a fresh tester.
 
-Use the [run record](run-record.md) example for matched trials. Give baseline and final trials the same treatment in private notes. Report by task with denominators and trace references. Do not weight the measures, infer hesitation from elapsed model time, or promote on a single detour or confident prediction.
+Use the [run record](run-record.md) example for matched trials. Give baseline and final trials the same treatment in private notes. Report by task with denominators and trace references. Show the count of unknown forecasts alongside scored predictions. Exclude `unknown` and `N/A` from forecast accuracy. Missing forecast evidence alone does not erase a verified task outcome. Do not weight the measures, infer hesitation from elapsed model time, or promote on a single detour or confident prediction.

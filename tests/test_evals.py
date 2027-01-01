@@ -47,9 +47,18 @@ class EvalTests(unittest.TestCase):
             gates.run(Path(folder))
 
     def test_tied_decisions(self):
-        rows = {r["id"]: r for r in gates.run(SKILL, ties=True)}
+        rows = {r["id"]: r for r in gates.run(SKILL, "ties")}
         self.assertEqual(rows["verified-tie"]["observed"], "accept")
         for key, reason in (("cosmetic-tie", "same check"), ("disabled-route", "status rejected"),
                             ("unverified-tie", "core gain")):
             self.assertEqual(rows[key]["observed"], "reject")
             self.assertIn(reason, rows[key]["detail"])
+
+    def test_forecast_evidence(self):
+        rows = gates.run(SKILL, "predictions")
+        self.assertEqual(len(rows), 11)
+        for row in rows:
+            with self.subTest(case=row["id"]):
+                self.assertEqual(row["observed"], row["expected"], row["detail"])
+                if row["observed"] == "reject":
+                    self.assertIn("prediction", row["detail"])

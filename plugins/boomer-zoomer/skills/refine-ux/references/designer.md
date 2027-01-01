@@ -1,5 +1,7 @@
 # Designer · Turn observations into one playable revision
 
+For a [blind design round](choices.md), use the assigned organizing idea, shared brief, scope and theme rules below. Keep scores, hidden trials, prior agent votes and competing work out of the initial handoff. The detailed scored handoff below applies to [iterative refinement](iterations.md).
+
 You own the new candidate. Work within the coordinator's scope. You can reorganize the experience while keeping its capabilities and visual identity. Do not edit the original, the current best version, checks, scorecards or reviewer instructions.
 
 ## What you receive

@@ -84,6 +84,22 @@ def reviewer(raw, options):
     return dict(picks=ids, why=text(raw["why"]))
 
 
+def continuation(entry, hashes):
+    return dict(id=entry["id"], views=[
+        dict(path=name, sha256=hashes[text(name)]) for name in entry["views"]
+    ])
+
+
+def check_parent(root, filename, hashes, entry):
+    prior = read(asset(root, filename, hashes)[0])
+    parent = prior.get("continuation")
+    require(parent and prior["picks"] == [parent["id"]], "resolve a tie or none before continuing")
+    expected = [view["sha256"] for view in parent["views"]]
+    actual = continuation(entry, hashes)
+    require([view["sha256"] for view in actual["views"]] == expected,
+            "incumbent must match the chosen views in order")
+
+
 def prepare(path):
     raw = read(path)
     views = screens(raw["screens"])
@@ -115,6 +131,8 @@ def prepare(path):
         info.update(views=files, score=summarize(card) if card else None)
         options.append((info, payload))
     require(2 <= len(options) <= 10, "need 2–10 distinct eligible options")
+    if "from_selection" in raw:
+        check_parent(path.parent, raw["from_selection"], hashes, options[0][0])
     vote = reviewer(raw.get("reviewer"), options)
     return dict(task=text(raw["task"]), screens=views), options, omitted, hashes, vote
 
@@ -126,17 +144,19 @@ def encode(public, options):
 
 def package(path, folder):
     public, options, omitted, hashes, vote = prepare(path)
+    public["ballot"] = secrets.token_hex(5)
     baseline = options[0][0]["id"]
     secrets.SystemRandom().shuffle(options)
     template = TEMPLATE.read_text(encoding="utf-8")
     require(template.count(TOKEN) == 1, "invalid choices template")
     page = template.encode("utf-8").replace(TOKEN.encode(), encode(public, options))
-    key = dict(baseline=baseline, reviewer=vote, options=[info for info, _ in options], omitted=omitted,
+    key = dict(ballot=public["ballot"], baseline=baseline, reviewer=vote,
+               options=[info for info, _ in options], omitted=omitted,
                manifest=digest(path.read_bytes()), inputs=hashes, review=digest(page))
     folder.mkdir(mode=0o700)
     write(folder / "key.json", key)
     (folder / "review.html").write_bytes(page)
-    print(folder / "review.html")
+    print(folder / "review.html", "· Ballot", public["ballot"])
 
 
 def reveal(options, ids, vote):
@@ -152,12 +172,14 @@ def reveal(options, ids, vote):
     return rows
 
 
-def record(path, folder, picks, why):
+def record(path, folder, ballot, picks, why):
     key = read(folder / "key.json")
+    require(ballot == key["ballot"], "use the ballot ID from the owner's review")
     require(digest(path.read_bytes()) == key["manifest"], "manifest changed since review")
     page = (folder / "review.html").read_bytes()
     require(digest(page) == key["review"], "review changed")
     public, options, omitted, hashes, vote = prepare(path)
+    public["ballot"] = ballot
     require(hashes == key["inputs"], "source or evidence changed since review")
     require(options[0][0]["id"] == key["baseline"] and vote == key["reviewer"], "record changed")
     current = {info["id"]: (info, payload) for info, payload in options}
@@ -173,7 +195,9 @@ def record(path, folder, picks, why):
                 "pick a displayed number, a tie, or none")
         ids = [numbers[str(int(p))] for p in picks]
         require(len(set(ids)) == len(ids), "duplicate pick")
-    result = dict(numbers=picks, picks=ids, why=why, review=key["review"],
+    chosen = continuation(current[ids[0]][0], hashes) if len(ids) == 1 else None
+    result = dict(ballot=ballot, numbers=picks, picks=ids, why=why, review=key["review"],
+                  continuation=chosen,
                   reviewer=vote, comparison=reveal(ordered, ids, vote))
     write(folder / "selection.json", result)
     print(json.dumps(result, ensure_ascii=False))
@@ -183,15 +207,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("output", type=Path, help="a new private directory, or the existing one for --pick")
+    parser.add_argument("--ballot", help="ID from the presented comparison or copied feedback")
     parser.add_argument("--pick", nargs="+", help="owner's displayed number(s), or none")
     parser.add_argument("--why", default="", help="owner feedback, kept verbatim")
     args = parser.parse_args()
     path = args.manifest.resolve()
     try:
         if args.pick:
-            record(path, args.output, args.pick, args.why)
+            record(path, args.output, args.ballot, args.pick, args.why)
         else:
-            require(not args.why, "--why requires --pick")
+            require(args.ballot is None and not args.why, "--ballot and --why require --pick")
             package(path, args.output)
     except (ValueError, OSError, KeyError, AttributeError, TypeError) as error:
         parser.error(str(error))

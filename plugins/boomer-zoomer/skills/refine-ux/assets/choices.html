@@ -128,7 +128,7 @@ textarea{display:block;width:100%;min-height:76px;padding:10px;border-radius:8px
 <script>
 (() => {
  const $ = id => document.getElementById(id)
- const {task, screens, options} = JSON.parse($('choices').textContent)
+ const {task, screens, options, ballot} = JSON.parse($('choices').textContent)
  const number = i => String(i + 1).padStart(2, '0')
  const pressed = (el, on) => el.setAttribute('aria-pressed', String(on))
  const narrow = matchMedia('(max-width:800px)')
@@ -241,11 +241,10 @@ textarea{display:block;width:100%;min-height:76px;padding:10px;border-radius:8px
    }
    edit()
  }
-
  async function copy() {
    const keep = Array.from(selected).sort((a,b) => a-b).map(i => i === -1 ? 'none' : number(i))
    const lines = notes.map((note, i) => note.trim() && number(i) + ' — ' + note.trim())
-   const message = [keep.length ? 'Keep ' + keep.join(' and ') : 'Review notes', ...lines.filter(Boolean)].join('\n')
+   const message = ['Ballot ' + ballot, keep.length ? 'Keep ' + keep.join(' and ') : 'Review notes', ...lines.filter(Boolean)].join('\n')
    try {
      await navigator.clipboard.writeText(message)
      $('copyhint').textContent = 'Copied. Paste your review into the chat.'
@@ -267,6 +266,7 @@ textarea{display:block;width:100%;min-height:76px;padding:10px;border-radius:8px
  }
 
  $('task').textContent = task
+ $('question').textContent += ' · ' + ballot
  screens.forEach(({label, width, height}, i) => $('screen').add(new Option(label + ' · ' + width + ' × ' + height, i)))
  $('screen').onchange = () => { $('stage').scrollTo(0, 0); preview() }
  $('reset').onclick = () => preview(true)

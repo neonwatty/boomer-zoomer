@@ -10,7 +10,7 @@ Privately freeze a realistic [task](trials.md), a correction or return, verifiab
 
 ## 2. Create distinct options
 
-Use one fresh designer per direction with separate working copies and no inherited history. Run in batches if needed. Send the same objective, inventory, identity, original, [seven principles](../SKILL.md) and device constraints. Keep the scorecards, test answers, other designers’ work and expected winner private. Give each designer one different organizing question. For example, what needs attention now, what is changing on the object, or which decision comes next? Adapt these to the work. Avoid prescribing a component.
+Use one fresh designer per direction with separate working copies and no inherited history. Run in batches if needed. Send the same objective, inventory, identity, current baseline, [seven principles](../SKILL.md) and device constraints. Keep the scorecards, test answers, other designers’ work and expected winner private. Give each designer one different organizing question. For example, what needs attention now, what is changing on the object, or which decision comes next? Adapt these to the work. Avoid prescribing a component.
 
 Ask each for one self-contained, playable HTML design, plus separate notes on the organizing idea, preserved functionality, checks and limitations. Change the spatial hierarchy, grouping or interaction path in a way the user can see at a glance. Pair controls with the evidence and consequences of using them. Preserve the product’s visual identity.
 
@@ -51,20 +51,26 @@ Run from the skill folder with a **new** output directory. Each review supports 
 python3 scripts/build-choices.py /path/round/options.json /path/round/ballot
 ```
 
-Open only `ballot/review.html` in the conversation and give a direct link. Smoke-test the actual files and slider at the requested sizes. Let the owner select a screen, compare numbered options, use Keep and enter notes in My review. A chat reply works too. Ask which they prefer and why, and whether they would accept it or need a change. Allow a tie, a runner-up or none. Keep scores, author identities, the agent's pick and the private `key.json` out of the first review. If the owner requests scores first, honor it and label the choice informed.
+Open only `ballot/review.html` in the conversation. Include the printed ballot ID beside its link so a plain chat answer can be traced to this presentation. Smoke-test the actual files and slider at the requested sizes. Let the owner select a screen, compare numbered options, use Keep and enter notes in My review. A chat reply works too. Ask which they prefer and why, and whether they would accept it or need a change. Allow a tie, a runner-up or none. Keep scores, author identities, the agent's pick and the private `key.json` out of the first review. If the owner requests scores first, honor it and label the choice informed.
 
 ## 5. Record, reveal and evolve
 
-Wait for an actual choice. A working preview, silence or an agent vote cannot stand in for the owner. On their reply use the same paths, without reshuffling. Supply their exact wording as feedback. Multiple winning numbers mean a tie. Pass only the first choice for a ranked preference, preserving the ranking in the feedback. Use `--pick none` for an explicit rejection.
+Wait for an actual choice. A working preview, silence or an agent vote cannot stand in for the owner. Use the ballot ID from the copied review. For a plain chat reply, use the ID attached to the single review the user is answering. If multiple reviews could match, clarify which one. Never substitute the current folder’s ID for a missing or conflicting reference. Use the same paths without reshuffling. Supply their exact wording as feedback. Multiple winning numbers mean a tie. Pass only the first choice for a ranked preference, preserving the ranking in the feedback. Use `--pick none` for an explicit rejection.
 
 ```sh
-python3 scripts/build-choices.py /path/round/options.json /path/round/ballot --pick 02 --why "The total changed beside my selection."
+python3 scripts/build-choices.py /path/round/options.json /path/round/ballot --ballot 9f31b4d860 --pick 02 --why "The total changed beside my selection."
 ```
 
-The command checks the frozen inputs, order and viewer and writes `selection.json` once. Its `comparison` array puts owner and reviewer choices next to the verification status and separate scores in the original display order. A null reviewer or score indicates missing evidence. Keep subsequent preferences and acceptance separate. If files changed, recover the frozen files or ask for a new review. Do not reinterpret old numbers.
+Replace the example ID with the one from the presented review. The command checks the ballot ID, frozen inputs, order and viewer and writes `selection.json` once. Its `comparison` array puts owner and reviewer choices next to the verification status and separate scores in the original display order. A null reviewer or score indicates missing evidence. Keep subsequent preferences and acceptance separate. If files changed, recover the frozen files or ask for a new review. Do not reinterpret old numbers.
 
 Reveal a short table by number with the owner's choice, independent pick, core UX, visual score, task result and consequential risks. Include one concrete agreement or disagreement and the evidence that could resolve it. Prefer an observable effect to a numerical argument. Never average taste into the rubric, silently override a preference or claim a safe release from a score.
 
-Recheck the chosen version on the reserved case against the original with a fresh participant. Withhold a recommendation for unresolved critical gaps or harm, even on a favorite. If refinement is requested, protect what the owner liked, fix a demonstrated issue in a copy and replay adjacent paths. Show the user any material change. Start another choice round only when requested, preserving the previous pick as incumbent. A tie needs a discriminating comparison or explicit direction. With no pick, retain the incumbent. Stop when the owner is satisfied and required checks are clear.
+Recheck the chosen version on the reserved case against the round’s baseline with a fresh participant. Withhold a recommendation for unresolved critical gaps or harm, even on a favorite. If refinement is requested, protect what the owner liked, fix a demonstrated issue in a copy and replay adjacent paths. Show the user any material change. Start another choice round only when requested, preserving the previous pick as incumbent. A tie needs a discriminating comparison or explicit direction. With no pick, retain the incumbent. Stop when the owner is satisfied and required checks are clear.
+
+## 6. Continue from the selected artifact
+
+For a single choice, use `selection.json` → `continuation.views` in screen order. Paths are relative to the prior manifest. Copy the selected views byte for byte into the next round and verify their SHA-256 values. Keep that copy untouched and give each designer a separate working copy. Preserve the owner’s reasons and the original behavior, product and brand constraints. A tie or none has no automatic continuation.
+
+For another blind comparison, copy the prior selection file into the new round. Add `"from_selection":"previous.json"` to its manifest, using the local filename. Put the selected copies first in `entries`. The builder checks the baseline against the recorded choice even when filenames change. For a [scored follow-up](iterations.md), start iteration 0 from the selected playable copy. Keep the earlier product original and selection record separately. If the original files have drifted, recover the frozen copies before continuing.
 
 For a handoff, identify the exact artifact, user rationale, existing product behavior, known hazards and checks still needed. Distinguish finishing a mockup from integrating it into an app. Send only with explicit authorization.

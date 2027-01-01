@@ -1,5 +1,7 @@
 # Coordinator · Independent evaluation
 
+The paired evaluation and promotion rules below apply to [scored iterations](iterations.md). For [blind design choices](choices.md), reuse the role isolation, evidence standards and prompts. The owner selects a direction independently of the score.
+
 ## Before the first change
 
 Use separate copies or resets for identical data and task conditions. Freeze the rubric version, applicability, checks, views, user situation and action budget. Specify success, critical failures and prohibited side effects. Map high-stakes choices to evidence before and after activation, including return, retry and cancellation where relevant. Use the three [task kinds](trials.md), including a realistic exception where supported, and keep one distinct scenario private for final validation. Keep expected answers and preferred paths private from testers.

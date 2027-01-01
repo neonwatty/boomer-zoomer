@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; form-action 'none'; base-uri 'none'">
+<title>Blind review</title>
+<style>
+:root{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1b302e;--muted:#556663;--edge:#d6dfda;--teal:#0d6960;--ink:#144942;--wash:#e9f5ef}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;height:100dvh;min-height:400px;display:flex;flex-direction:column}
+h1,h2,p{margin:0}
+h1,h2{font-size:18px;letter-spacing:-.4px}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:var(--teal)}
+button,select{border:1px solid var(--edge);background:white;border-radius:8px;min-height:36px;font-size:13px;font-weight:550;cursor:pointer;padding:6px 10px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums;touch-action:manipulation}
+button:hover:enabled,select:hover:enabled{background:var(--wash)}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true],#copy{background:var(--ink);border-color:var(--ink);color:white}
+button[aria-pressed=true]:hover,#copy:hover:enabled{background:var(--teal)}
+:focus-visible{outline:3px solid #148d80;outline-offset:2px}
+svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header,h1,.tools,.info,footer,.track,#steps,.heading,#picks{display:flex;align-items:center;gap:10px}
+header{padding:12px 20px;gap:18px;border-bottom:1px solid var(--edge)}
+h1{font-size:16px;flex:none}
+h1 svg{color:var(--teal);width:27px;height:27px}
+#task{padding-left:18px;border-left:1px solid var(--edge);overflow-wrap:anywhere;max-height:6em;overflow:auto}
+.tools{margin-left:auto;font-size:13px;color:var(--muted);flex:none}
+select{max-width:20vw;color:var(--ink)}
+main{display:flex;flex:1;min-height:0;position:relative}
+#workspace{display:flex;flex:1;min-height:0;flex-direction:column}
+.info{padding:6px 16px;color:var(--muted);font-size:12px;justify-content:space-between;background:#f8faf9}
+#zoom{flex:none;font-size:12px;min-height:30px;padding:4px 8px}
+#stage{flex:1;min-height:0;display:flex;overflow:auto;padding:14px;background:radial-gradient(circle,#c9d3ce .7px,transparent 1px) 0 0/16px 16px,#e9eeeb}
+#viewport{margin:auto;position:relative;flex:none;overflow:hidden;background:white;border-radius:8px;outline:1px solid #cfd8d3;box-shadow:0 5px 24px #183c2f14}
+iframe{position:absolute;inset:0;border:0;transform-origin:top left}
+iframe[inert]{visibility:hidden}
+footer{padding:11px 18px;border-top:1px solid var(--edge);justify-content:space-between}
+#current{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.track{flex:1;max-width:540px;gap:14px}
+.track>button{width:36px;border-radius:50%;padding:0;flex:none}
+#rail{flex:1;--tick:min(10%,36px)}
+#steps{justify-content:space-between;gap:0}
+#steps button{position:relative;border:0;font-size:13px;min-height:30px;width:var(--tick);padding:0}
+#steps button.kept::after{content:"";width:7px;height:7px;border-radius:50%;background:#c67d19;position:absolute;top:0;right:0;outline:1px solid white}
+#range{display:block;margin:0 auto;width:calc(100% - var(--tick) + 16px);height:24px;cursor:grab;touch-action:pan-y}
+#range:active{cursor:grabbing}
+@supports selector(::-webkit-slider-thumb){
+ #range{appearance:none;background:transparent}
+ #range::-webkit-slider-runnable-track{height:4px;border-radius:3px;background:linear-gradient(to right,var(--teal) var(--fill),var(--edge) var(--fill))}
+ #range::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;margin-top:-6px;background:var(--teal);border:2px solid white;box-shadow:0 0 0 1px var(--teal)}
+}
+#keep{padding:8px 14px}
+#keep[aria-pressed=true] svg{fill:currentColor}
+#notes{flex:none;width:284px;padding:18px 20px;background:white;border-left:1px solid var(--edge);overflow:auto}
+.heading{justify-content:space-between}
+#close{border-color:transparent;padding:7px}
+#notes label,h3{display:block;font-weight:600;font-size:14px;margin:20px 0 8px}
+textarea{display:block;width:100%;min-height:76px;padding:10px;border-radius:8px;border:1px solid #bbc9c3;resize:vertical}
+#picks{flex-wrap:wrap;gap:5px}
+#picks button{min-width:36px;padding:6px}
+#notes p{color:var(--muted);font-size:13px;margin:8px 0}
+#copy{width:100%;margin:20px 0 6px;padding:10px}
+@media(max-width:990px){
+ header{flex-wrap:wrap;gap:8px 16px;padding:9px 14px}
+ #task{order:1;flex:0 0 100%;padding:0;border:0;font-size:13px}
+ select{max-width:30vw}
+}
+@media(max-width:800px){
+ #notes{position:absolute;inset:0 0 0 auto;width:min(320px,95vw);box-shadow:-8px 0 25px #0001}
+ #reset span{display:none}
+ #current{display:none}
+ .track{max-width:none}
+ textarea{font-size:16px}
+}
+@media(max-width:610px){
+ h1,.tools label,#keep svg{display:none}
+ .tools{width:100%;gap:6px}
+ select{flex:1;max-width:none}
+ .info{padding:5px 10px}
+ #stage{padding:6px}
+ footer{flex-wrap:wrap;padding:7px 12px;gap:4px}
+ #current{display:block}
+ .track{flex:0 0 100%;order:-1;gap:6px}
+ #steps button{font-size:12px}
+ #keep{padding:4px 10px}
+}
+@media(max-width:370px){.track>button{display:none}select{font-size:12px;padding:4px}}
+@media(pointer:coarse){button,select,#steps button{min-height:40px}#range{height:32px}}
+</style>
+<body>
+<header>
+ <h1><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="4" width="16" height="20" rx="3"/><rect x="10" y="4" width="16" height="20" rx="3"/><rect x="10" y="4" width="8" height="20" rx="3" fill="currentColor"/></svg>Blind review</h1>
+ <p id="task"></p>
+ <div class="tools">
+  <label for="screen">Screen</label><select id="screen" aria-label="Screen"></select>
+  <button id="reset" aria-label="Reset this preview" title="Reset only this option on this screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .5 6"/></svg><span>Reset preview</span></button>
+  <button id="notesT" aria-controls="notes">My review</button>
+ </div>
+</header>
+<main>
+ <div id="workspace">
+  <div class="info"><span id="progress" role="status">Each option keeps its own progress on each screen.</span><button id="zoom"></button></div>
+  <section id="stage" aria-label="Interactive preview"><div id="viewport"></div></section>
+  <footer>
+   <span id="current" aria-live="polite"></span>
+   <div class="track">
+    <button id="prev" aria-label="Previous option"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <div id="rail"><div id="steps" role="group" aria-label="Options"></div>
+     <input type="range" min="1" step="1" value="1" id="range" aria-label="Compare options">
+    </div>
+    <button id="next" aria-label="Next option"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+   </div>
+   <button id="keep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 3.4 12A5.6 5.6 0 0 1 12 4.9 5.6 5.6 0 0 1 20.6 12Z"/></svg>Keep</button>
+  </footer></div>
+ <aside id="notes" hidden>
+  <div class="heading"><h2>My review</h2><button id="close" aria-label="Close review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+  <label for="correction" id="noteLabel"></label>
+  <textarea id="correction" rows="5" placeholder="What works? What would you change?"></textarea>
+  <h3 id="question">Which would you keep?</h3>
+  <div id="picks" role="group" aria-labelledby="question"></div>
+  <p>Select more than one for a tie.</p>
+  <button id="copy" disabled>Copy review for chat</button>
+  <textarea id="fallback" hidden readonly rows="6" aria-label="Review to copy"></textarea>
+  <p id="copyhint" role="status">Copy your review before closing or reloading this tab.</p>
+ </aside></main>
+<script type="application/json" id="choices">__BZ_CHOICES__</script>
+<script>
+(() => {
+ const $ = id => document.getElementById(id)
+ const {task, screens, options, ballot} = JSON.parse($('choices').textContent)
+ const number = i => String(i + 1).padStart(2, '0')
+ const pressed = (el, on) => el.setAttribute('aria-pressed', String(on))
+ const narrow = matchMedia('(max-width:800px)')
+ const progress = $('progress').textContent
+ const copyHint = $('copyhint').textContent
+ const selected = new Set()
+ const notes = options.map(() => '')
+ const previews = options.map(() => [])
+ let active = 0, actualSize = false, visible
+
+ function button(parent, text, title, click) {
+   const el = document.createElement('button')
+   el.textContent = text
+   el.setAttribute('aria-label', title)
+   el.onclick = click
+   $(parent).append(el)
+   return el
+ }
+
+ function layout() {
+   const {width, height} = screens[$('screen').value]
+   const stage = $('stage')
+   const gap = parseFloat(getComputedStyle(stage).paddingLeft) * 2
+   const fit = Math.min(1, (stage.clientWidth-gap)/width, (stage.clientHeight-gap)/height)
+   const scale = actualSize ? 1 : fit
+   $('viewport').style.width = width * scale + 'px'
+   $('viewport').style.height = height * scale + 'px'
+   visible.style.transform = 'scale(' + scale + ')'
+   $('zoom').textContent = actualSize ? 'Fit to view' : 'View at 100%'
+   $('zoom').style.visibility = !actualSize && fit === 1 ? 'hidden' : 'visible'
+ }
+
+ // Sandboxed pages cannot use browser storage. Give each one fresh in-memory stores.
+ function installStorage(fixture) {
+   for (const [name, entries] of [['localStorage', fixture], ['sessionStorage', []]]) {
+     const data = new Map(entries)
+     Object.defineProperty(window, name, {value: {
+       get length() { return data.size },
+       key: i => Array.from(data.keys())[i >>> 0] ?? null,
+       getItem: k => data.get(String(k)) ?? null,
+       setItem(k, v) { data.set(String(k), String(v)) },
+       removeItem(k) { data.delete(String(k)) },
+       clear() { data.clear() }
+     }})
+   }
+ }
+
+ // Create a sandbox on first visit. Never read or transfer its live state.
+ function preview(reset = false) {
+   const index = $('screen').value
+   const {width, height, label} = screens[index]
+   if (visible) visible.inert = true
+   if (reset) previews[active][index].remove()
+   if (reset || !previews[active][index]) {
+     const frame = document.createElement('iframe')
+     frame.title = 'Option ' + number(active) + ' · ' + label
+     // Allow submit handlers. The inherited form-action policy blocks actual submissions.
+     frame.setAttribute('sandbox', 'allow-scripts allow-forms')
+     Object.assign(frame, {width, height})
+     const bytes = Uint8Array.from(atob(options[active][index]), c => c.charCodeAt(0))
+     const seed = JSON.stringify(Object.entries(screens[index].storage || {})).replaceAll('<', '\\u003c')
+     const init = '<' + 'script>(' + installStorage + ')(' + seed + ')<' + '/script>'
+     $('viewport').append(frame)
+     // Lay out the viewport before startup scripts read innerWidth and innerHeight.
+     frame.getBoundingClientRect()
+     frame.srcdoc = new TextDecoder().decode(bytes).replace(/^\s*(?:<!doctype\s[^>]*>)?/i, prefix => prefix + init)
+     previews[active][index] = frame
+   }
+   visible = previews[active][index]
+   visible.inert = false
+   if (reset) $('stage').scrollTo(0, 0)
+   $('progress').textContent = reset ? 'This preview was reset. Your review is unchanged.' : progress
+   layout()
+ }
+
+ function show(i) {
+   active = Math.max(0, Math.min(options.length - 1, i))
+   const label = 'Option ' + number(active)
+   $('current').textContent = label
+   $('range').value = active + 1
+   $('range').style.setProperty('--fill', 100 * active / (options.length - 1) + '%')
+   $('range').setAttribute('aria-valuetext', label + ' of ' + options.length)
+   $('prev').disabled = active === 0
+   $('next').disabled = active === options.length - 1
+   steps.forEach((step, j) => pressed(step, j === active))
+   pressed($('keep'), selected.has(active))
+   $('correction').value = notes[active]
+   $('noteLabel').textContent = 'Notes on option ' + number(active)
+   preview()
+ }
+
+ function edit() {
+   picks.forEach((pick, i) => {
+     pressed(pick, selected.has(i))
+     steps[i].classList.toggle('kept', selected.has(i))
+   })
+   pressed(none, selected.has(-1))
+   pressed($('keep'), selected.has(active))
+   $('copy').disabled = !selected.size && !notes.some(note => note.trim())
+   $('fallback').hidden = true
+   $('copyhint').textContent = copyHint
+ }
+
+ function toggle(i) {
+   if (selected.has(i)) selected.delete(i)
+   else {
+     if (i === -1) selected.clear()
+     selected.delete(-1)
+     selected.add(i)
+   }
+   edit()
+ }
+ async function copy() {
+   const keep = Array.from(selected).sort((a,b) => a-b).map(i => i === -1 ? 'none' : number(i))
+   const lines = notes.map((note, i) => note.trim() && number(i) + ' — ' + note.trim())
+   const message = ['Ballot ' + ballot, keep.length ? 'Keep ' + keep.join(' and ') : 'Review notes', ...lines.filter(Boolean)].join('\n')
+   try {
+     await navigator.clipboard.writeText(message)
+     $('copyhint').textContent = 'Copied. Paste your review into the chat.'
+   } catch {
+     const field = $('fallback')
+     field.value = message
+     field.hidden = false
+     field.focus()
+     field.select()
+     $('copyhint').textContent = 'Copy the selected text and paste it into the chat.'
+   }
+ }
+
+ function panel(open) {
+   $('notes').hidden = !open
+   $('notesT').hidden = open
+   $('workspace').inert = narrow.matches && open
+   document.querySelector('.tools').inert = narrow.matches && open
+ }
+
+ $('task').textContent = task
+ $('question').textContent += ' · ' + ballot
+ screens.forEach(({label, width, height}, i) => $('screen').add(new Option(label + ' · ' + width + ' × ' + height, i)))
+ $('screen').onchange = () => { $('stage').scrollTo(0, 0); preview() }
+ $('reset').onclick = () => preview(true)
+ $('zoom').onclick = () => { actualSize = !actualSize; layout() }
+ const steps = options.map((_, i) => button('steps', number(i), 'Option ' + number(i), () => show(i)))
+ const picks = options.map((_, i) => button('picks', number(i), 'Keep ' + number(i), () => toggle(i)))
+ const none = button('picks', 'None', 'None', () => toggle(-1))
+ $('prev').onclick = () => show(active - 1)
+ $('next').onclick = () => show(active + 1)
+ $('range').max = options.length
+ $('range').oninput = e => show(Number(e.target.value) - 1)
+ $('keep').onclick = () => toggle(active)
+ $('correction').oninput = e => { notes[active] = e.target.value; edit() }
+ $('copy').onclick = copy
+ $('notesT').onclick = () => { panel(true); $('close').focus() }
+ $('close').onclick = () => { panel(false); $('notesT').focus() }
+ addEventListener('keydown', e => {
+   if (e.key === 'Escape' && !$('notes').hidden) $('close').click()
+   if (e.target.matches('textarea,input,select') || e.altKey || e.ctrlKey || e.metaKey || $('workspace').inert) return
+   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+     e.preventDefault()
+     show(active + (e.key === 'ArrowRight' ? 1 : -1))
+     if (steps.includes(e.target)) steps[active].focus()
+   }
+ })
+ narrow.onchange = () => panel(!narrow.matches)
+ panel(!narrow.matches); show(0); edit()
+ new ResizeObserver(layout).observe($('stage'))
+})()
+</script>
+</body></html>

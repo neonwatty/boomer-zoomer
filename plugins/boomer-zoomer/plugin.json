@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "boomer-zoomer",
-  "version": "0.7.0",
-  "description": "Refine interactive mockups in independent design and evaluation cycles while preserving workflows and brand identity.",
+  "version": "0.8.0",
+  "description": "Compare distinct playable UX designs blind, choose a direction, and verify the workflows independently.",
   "author": { "name": "neonwatty" },
   "repository": "https://github.com/neonwatty/boomer-zoomer"
 }

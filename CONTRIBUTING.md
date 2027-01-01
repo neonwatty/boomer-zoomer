@@ -21,7 +21,7 @@ The required **Repository checks** job must pass on an up-to-date branch. No app
 
 ## Checks
 
-- Ruff lints Python, Vulture flags unused code, Oxlint checks the viewer and repair fixture JavaScript and ShellCheck checks the hooks. Confirm a finding is genuinely unused before removing it. Check dynamic callers and add a regression test when behavior is at risk.
-- Keep Python and JavaScript files and the two hooks within 300 lines. Keep Python and JavaScript functions within 80 lines. The offline viewer combines markup, CSS and JavaScript in one file with a 700-line limit. Its outer scope wrapper is excluded from the function limit. Historical HTML examples stay as recorded.
+- Ruff lints Python, Vulture flags unused code, Oxlint checks both viewers and the repair fixture JavaScript and ShellCheck checks the hooks. Confirm a finding is genuinely unused before removing it. Check dynamic callers and add a regression test when behavior is at risk.
+- Keep Python and JavaScript files and the two hooks within 300 lines. Keep Python and JavaScript functions within 80 lines. The annotated viewer has a 700-line limit. The blind viewer stays within 300 lines. Its outer scope wrapper is excluded from the function limit. Historical HTML examples stay as recorded.
 - Run the full unittest suite. For a quick local test while editing, use `python3 -m unittest discover -s tests` on the working copy.
 - Keep [evaluator calibration](evals/calibration.md) separate. Every commit should be checkable offline once the tools are installed. Agent judgments and private projects stay outside CI.

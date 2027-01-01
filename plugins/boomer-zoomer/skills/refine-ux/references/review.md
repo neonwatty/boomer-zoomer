@@ -1,5 +1,7 @@
 # In-session review
 
+This annotated review follows [scored iterations](iterations.md). Use the separate [blind comparison](choices.md) before an owner picks a design.
+
 The coordinator builds this after blind judging. Keep the viewer, rationale and scores out of reviewer evidence. Show one playable mockup directly for a single version. If a review is requested mid-run, show available evidence and mark it incomplete.
 
 ## Collect as you go

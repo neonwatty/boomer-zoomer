@@ -1,8 +1,8 @@
 # Boomer Zoomer
 
-A Codex plugin for refining interactive mockups. Give it a workflow and a number of attempts. It tests revisions against the original behavior, sends them to independent reviewers and shows you the versions together in the conversation.
+A Codex plugin for choosing and refining interactive mockups. Compare three visibly different designs alongside the original. Pick a direction before seeing the independent review. Use the evidence to refine the chosen version and catch broken workflows.
 
-> Use Boomer Zoomer’s `refine-ux` skill on this guest import mockup for five iterations. Test phone and desktop. Keep every workflow and the current theme. Show me which changes earned their place.
+> Use Boomer Zoomer’s `refine-ux` skill on this guest import mockup. Give me three distinct ways to organize the review. Preserve the existing workflows and brand. Let me choose before showing me the scores.
 
 [Install](#install) · [Seven diagrams](docs/diagrams.md) · [Design notes and experiments](docs/README.md) · [Scoring anchors](plugins/boomer-zoomer/skills/refine-ux/references/rubric.md)
 
@@ -30,20 +30,24 @@ codex plugin add boomer-zoomer@boomer-zoomer
 
 Start a new Codex session and ask for the **Boomer Zoomer** plugin and its **refine-ux** skill. The [marketplace](.agents/plugins/marketplace.json) contains one [plugin](plugins/boomer-zoomer/plugin.json). See the [OpenAI plugin packaging guide](https://developers.openai.com/plugins/build/plugins) for the underlying layout.
 
-A full run needs independent subagents, a way to exercise the mockup and Python 3 for the scoring helper. Static images support a limited visual critique. If the reviewer cannot observe an interaction, it stays unverified.
+A full run needs independent subagents, a way to exercise the mockup and Python 3 for the bundled helpers. Static images support a limited visual critique. If the reviewer cannot observe an interaction, it stays unverified.
 
-## How it works
+## Choose a design
 
-1. **Check the product first.** Compare the mockup with the [existing product and adjacent workflows](plugins/boomer-zoomer/skills/refine-ux/references/product-familiarity.md). Identify branch differences and existing features before proposing changes. Capture the original capabilities, theme, meaningful states and success conditions. Work on isolated copies with sample data.
-2. **Try a coherent change.** The [designer](plugins/boomer-zoomer/skills/refine-ux/references/designer.md) receives the best runnable version and specific evidence about where people may struggle.
-3. **Protect existing workflows.** Reject a revision that removes a supported action, changes a business rule, introduces an access barrier or changes the brand without permission.
-4. **Evaluate independently.** One reviewer scores the rubric. Two uncoached testers each get a single version. Another reviewer compares anonymous versions. The coordinator conceals and balances presentation order, keeps the evidence and checks for regressions on each task. A critical failure shared by both designs blocks a recommendation until verified recovery.
-5. **Start the next round from the best retained version.** Every attempt stays available, including rejected ones. The candidate needs a blind win, no regression and a core improvement or an independently verified fix on an exact core tie.
-6. **Review the versions in the conversation.** The [coordinator](plugins/boomer-zoomer/skills/refine-ux/references/review.md) opens **Key changes** on the original and the selected version. Start with up to three consequential screens. **View issue** jumps to the evidence when a visible issue blocks a recommendation. **All screens** opens the full list. Move the slider underneath the captures without losing your screen. Select a pin to highlight its right-margin note. Compare with the actual parent to follow a branch. **Explore** keeps playable simulations independent where supported.
+1. **Freeze the workflow.** Check [what already exists](plugins/boomer-zoomer/skills/refine-ux/references/product-familiarity.md) and preserve the original, its data, capabilities, theme and safeguards.
+2. **Generate alternatives.** Independent designers use the same constraints and seven principles. Each proposes a different way to organize the decision. Simple recolors do not qualify.
+3. **Verify before showing.** Replay the original workflows, check the consequences of rapid actions and test a correction or return. Exclude regressions and unverified critical paths. Fresh participants try the task. A rubric reviewer scores each design and a separate reviewer chooses blind.
+4. **Pick by number.** Open the [blind review](plugins/boomer-zoomer/skills/refine-ux/references/choices.md). Choose the screen above the mockup and slide between designs below. Each live preview retains its own progress. Keep one, select a tie or choose none. Copy feedback from **My review** to include the comparison’s unique ballot ID, or reply directly in the conversation.
+5. **Reveal the evidence.** See the independent choice, task outcome, core UX score out of 100 and separate visual design and fluidity score out of the applicable 8. Scores can challenge your preference without overruling it. A favorite with an unresolved consequential issue needs repair before a recommendation.
+6. **Evolve the chosen version.** Ask for a specific refinement or another round. The selected files become the [next baseline](plugins/boomer-zoomer/skills/refine-ux/references/choices.md#6-continue-from-the-selected-artifact). Check their fingerprints before editing and keep the original workflow and brand constraints. Choosing a direction does not authorize product integration.
 
-The six core principles have 24 criteria, summarized on a 100-point scale. Four more criteria measure fluidity and delight separately, normally out of 8. Visual design & fluidity cannot break a tie or compensate for a lost capability. Agent trials provide hypotheses about usability. Check important decisions with real people.
+The [private round instructions](plugins/boomer-zoomer/skills/refine-ux/references/choices.md#4-show-a-blind-review) include a minimal manifest and commands for packaging a comparison and saving the owner's choice. Only the offline review HTML goes to the owner before the reveal. Keep the key, evidence, identities and votes private.
 
-### Evidence and behavior in 0.7
+## Explicit scored iterations
+
+For a focused fix, an autonomous run or a requested count, use the [scored workflow](plugins/boomer-zoomer/skills/refine-ux/references/iterations.md). Each attempt starts from the retained version and gets an independent comparison. The rubric, behavior and blind promotion rules apply here. The annotated [review](plugins/boomer-zoomer/skills/refine-ux/references/review.md) preserves the full history, with a slider below the captures and numbered comments in the right margin.
+
+### Evidence and behavior
 
 Test an ordinary goal, a goal with a meaningful constraint, and a return to unfinished work where supported. Use one of these to test a real choice between two plausible actions. Keep the alternatives private. Match every goal to an outcome you can verify and ask for predictions from information the tester can see. Reserve a different scenario for final validation.
 
@@ -65,7 +69,7 @@ Clone the repository and open it in Codex. Try a small run first.
 
 > Use the Boomer Zoomer plugin to refine `examples/workshop/original.html` for one iteration. A returning organizer has two places on hold and wants three in total without making a booking. Work on a copy and report what changed.
 
-For a review without edits, ask for a critique only. For a longer run, request five or ten attempts and name the device or user situation you care about. The default is one attempt. Fundamental theme changes require an explicit request.
+For a review without edits, ask for a critique only. For a longer run, request five or ten iterations and name the device or user situation. Asking for three options produces three parallel designs. Asking for three iterations produces sequential attempts. Fundamental theme changes require an explicit request.
 
 ## Reproduce the scoring
 
@@ -78,7 +82,7 @@ python3 -m unittest discover -s tests
 
 The [sample scorecards](examples/workshop/comparison.json) illustrate how a gain in one usability criterion can coincide with a decline in craft. The helper checks the arithmetic and coverage. The [evaluation protocol](plugins/boomer-zoomer/skills/refine-ux/references/evaluation.md) explains how the coordinator verifies evidence and decides which version to keep.
 
-## Reproduce the review
+## Reproduce an annotated iteration review
 
 The [run record](plugins/boomer-zoomer/skills/refine-ux/references/run-record.md) and [viewer fields](plugins/boomer-zoomer/skills/refine-ux/references/review.md) belong in one private JSON file beside the evidence. In a normal run the coordinator handles both commands. For a manual rebuild use new output paths.
 

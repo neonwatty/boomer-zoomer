@@ -1,6 +1,8 @@
 # Coordinator · Private run record
 
-Keep one `run.json` beside the evidence. Run `python3 scripts/validate-run.py --require-trials /path/to/run.json` from the skill directory before reporting a refinement. Add the [viewer fields](review.md) to the same file. The decision check is independent of presentation. It does not certify actual isolation, product coverage, the accuracy of observations or the quality of the design.
+This record is for [scored iterations](iterations.md). A [blind option round](choices.md) keeps a separate manifest, key and owner selection.
+
+For a follow-up, `original` at iteration 0 means the verified chosen copy with no parent inside this run. Preserve its cross-round lineage in the previous selection record. Keep one `run.json` beside the evidence. Run `python3 scripts/validate-run.py --require-trials /path/to/run.json` from the skill directory before reporting a refinement. Add the [viewer fields](review.md) to the same file. The decision check is independent of presentation. It does not certify actual isolation, product coverage, the accuracy of observations or the quality of the design.
 
 ## Example decision record
 

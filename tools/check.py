@@ -29,7 +29,7 @@ def check():
         if not os.access(hook, os.X_OK):
             sys.exit(f"{hook} must be executable")
     scripts = list(Path(".").rglob("*.js"))
-    pages = [viewer, Path("evals/repair.html")]
+    pages = [viewer, viewer.with_name("choices.html"), Path("evals/repair.html")]
     check_sizes([*Path(".").rglob("*.py"), *scripts, *hooks, *pages], viewer)
     subprocess.run(["ruff", "check", "."], check=True)
     subprocess.run(["vulture", "."], check=True)
